@@ -29,6 +29,9 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 - Animations des armes pendant les déplacements : le mouton gigote quand on marche avec, et pour « Appelle ta mère », le ver pleure à grosses larmes en se frottant les yeux pendant qu'il avance.
 - Un mode DLSS 5 factice, caché dans les options : quand il est activé, les textures du jeu sont remplacées par des images générées, pour un rendu « next-gen » totalement assumé comme faux.
 - Interface responsive : menu et config de partie adaptatifs, du grand écran au téléphone, sans boutons coupés ; le titre « Vermifuge » est affiché partout.
+- Caméra souris sur PC : double-clic pour passer en caméra automatique façon jeu 3D (pointer lock, la souris fait tourner la caméra autour du ver actif), re-double-clic ou Échap pour retrouver le curseur et les boutons d'interface.
+- Voix des vers moins robotiques : répliques plus naturelles, pitch et débit variés par ver.
+- Vers polymorphes : à chaque partie, les vers d'une équipe sont visiblement différents (taille, corpulence, accessoires, expressions, teinte à peine touchée), dont un « ahuri » aux grands yeux écarquillés et au gros museau.
 
 ## Arsenal
 

@@ -293,6 +293,23 @@
   #labBox summary::-webkit-details-marker{display:none}
   #labBox .labBody{padding:2px 14px 12px}
   #labBox .labNote{font-size:12px;color:#cfe6c8;line-height:1.45;margin-top:6px}
+  /* ---------- caméra souris PC (pointer lock, double-clic) ---------- */
+  #mouseCamBtn{display:none}
+  @media(hover:hover) and (pointer:fine){#mouseCamBtn{display:flex}}
+  #mouseCamBtn.held{background:rgba(255,217,58,.9);color:#233}
+  #mouseCamHint{position:fixed;left:50%;transform:translateX(-50%) translateY(-6px);
+    top:calc(76px + env(safe-area-inset-top,0px));z-index:6;pointer-events:none;
+    max-width:min(92vw,660px);text-align:center;background:var(--panel-soft);
+    border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 14px;
+    font-size:12.5px;font-weight:800;color:#eaf6e2;line-height:1.35;
+    backdrop-filter:blur(5px);box-shadow:var(--shadow);opacity:0;
+    transition:opacity .25s,transform .25s}
+  #mouseCamHint.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  body.mouseCamLocked #mouseCamHint{border-color:rgba(255,217,58,.65);color:#fff3c4}
+  body.mouseCamLocked #topBtns,body.mouseCamLocked #weapons{opacity:.38}
+  @media(min-width:1100px){#mouseCamHint{top:calc(124px + env(safe-area-inset-top,0px));
+    font-size:13.5px;padding:6px 16px}}
+  @media(hover:none),(pointer:coarse){#mouseCamHint{display:none}}
   #err{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:#7a1610;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;display:none;white-space:pre-wrap}
   /* ================================================================
      RESPONSIVE — du téléphone au grand écran.
@@ -452,7 +469,7 @@
     #cfgBox summary .cfgSum{font-size:11px}
   }
   @media(prefers-reduced-motion:reduce){
-    .card,.btn,.opt,#banner,#speech,#stickKnob{transition:none}
+    .card,.btn,.opt,#banner,#speech,#stickKnob,#mouseCamHint{transition:none}
   }
 </style>
 </head>
@@ -474,6 +491,7 @@
 <div id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
 <div id="speech" aria-live="polite"></div>
 <div id="dlssBadge" class="hidden">DLSS 5<small>fake · frames inventées ×4</small></div>
+<div id="mouseCamHint" aria-live="polite"></div>
 
 <div id="crosshair"><div class="ch-ring"></div><div class="ch-dot"></div><div id="chDist"></div></div>
 
@@ -482,6 +500,7 @@
   <button class="btn small" id="camBtn" title="Vue d'ensemble">◎ Vue</button>
   <button class="btn small" id="camCenterBtn" title="Recentrer derrière le ver actif (H)">⌖ Ver</button>
   <button class="btn small" id="fpsBtn" title="Vue première personne (C)">🎯 FPS</button>
+  <button class="btn small" id="mouseCamBtn" title="Caméra souris : double-clic sur le terrain pour masquer le curseur, re-double-clic ou Échap pour le retrouver">🖱️ Souris</button>
 </div>
 
 <div id="weapons" class="hidden"><button id="wepToggle" type="button" aria-label="Replier ou déplier le menu des armes">🔽 Armes</button></div>
@@ -598,10 +617,11 @@
       👮 <b>Flash-ball</b> : 1 PV de dégâts à l'impact… mais <b>10 CRS</b> débarquent et matraquent la cible en groupe, <b>3 volées de 22 PV</b><br>
       ☠️ <b>Mort subite</b> : si la partie dure trop longtemps <b>ou</b> qu'une équipe a perdu <b>85 % de ses PV</b>, un événement catastrophique aléatoire frappe l'île (tsunami, météorites, foudre ou séisme), puis l'eau monte et les catastrophes reviennent<br>
       💥 Des <b>mines</b> sont déjà sur l'île, et certaines sont <b>factices</b> : impossible de les distinguer avant le « clic »…<br>
-      🎥 <b>Caméra libre</b> : glisse pour orbiter où tu veux, elle reste là — tourner ton ver ne la fait plus pivoter. Deux doigts (ou clic droit / Maj+glisser) pour déplacer le point de vue, pincement / molette pour zoomer, <b>⌖ Ver</b> ou double-tap pour recentrer derrière ton ver, <b>◎ Vue</b> vue d'ensemble<br>
-      🏆 En fin de partie, <b>palmarès</b> aux titres tirés au sort : joueur le plus con, le plus d'extrême droite, le plus précis, le plus bourré… chaque ligne aux couleurs du coupable. Les vers causent (voix pitchée) en début et fin de tour, et les armes gigotent quand on marche avec — le mouton surtout. 🐑<br>
+      🎥 <b>Caméra libre</b> : glisse pour orbiter où tu veux, elle reste là — tourner ton ver ne la fait plus pivoter. Deux doigts (ou clic droit / Maj+glisser) pour déplacer le point de vue, pincement / molette pour zoomer, <b>⌖ Ver</b> ou double-tap tactile pour recentrer derrière ton ver, <b>◎ Vue</b> vue d'ensemble. 🖱️ <b>Sur PC : double-clic</b> = caméra souris (curseur masqué, la souris tourne autour du ver comme dans un jeu 3D), re-double-clic ou <b>Échap</b> pour retrouver le curseur et les boutons (TIRER, armes…)<br>
+      🪱 <b>Vers polymorphes</b> : dans chaque équipe, taille, corpulence, accessoire (lunettes, moustache, bandana, bonnet…) et expression différents pour chaque ver, tirés à chaque partie — et un <b>ahuri</b> par équipe, gros yeux globuleux et énorme museau brillant, qui regarde de travers<br>
+      🏆 En fin de partie, <b>palmarès</b> aux titres tirés au sort : joueur le plus con, le plus d'extrême droite, le plus précis, le plus bourré… chaque ligne aux couleurs du coupable. Les vers causent (voix pitchées mais humaines) en début et fin de tour, et les armes gigotent quand on marche avec — le mouton surtout. 🐑<br>
       Clavier : <b>ZQSD</b> ou <b>← ↑ ↓ →</b> bouger, <b>Espace</b> sauter / jetpack, <b>R</b>/<b>F</b> viser, <b>C</b> vue FPS,
-      <b>1</b>–<b>0</b> armes, <b>V</b> zoom mire, <b>H</b> recentrer la caméra, <b>Entrée</b> tirer (maintenir), <b>Échap</b> pause
+      <b>1</b>–<b>0</b> armes, <b>V</b> zoom mire, <b>H</b> recentrer la caméra, <b>Entrée</b> tirer (maintenir), <b>double-clic</b> caméra souris, <b>Échap</b> pause (ou sortie caméra souris)
     </div>
   </div>
 </div>
@@ -641,7 +661,7 @@
       <div class="setVal" id="setVolVal">85%</div>
     </div>
     <div class="setRow">
-      <div><div class="lab">🗣️ Voix des vers</div><div class="sub">Répliques pitchées en début et fin de tour</div></div>
+      <div><div class="lab">🗣️ Voix des vers</div><div class="sub">Voix naturelles pitchées, répliques en début et fin de tour</div></div>
       <div class="seg" id="segVoices">
         <button class="opt sel" data-v="1">Oui</button>
         <button class="opt" data-v="0">Non</button>
@@ -1126,7 +1146,13 @@ function renderAwards(rows){
   });
 }
 
-/* ---- répliques des vers, voix pitchée à fond (+3 crans, façon chipmunk) ---- */
+/* ---- répliques des vers : voix pitchée façon chipmunk, mais humaine.
+   On choisit les voix système fr les plus naturelles disponibles
+   (neurales / en ligne / premium d'abord, eSpeak & co en dernier),
+   chaque ver garde sa voix, son pitch et son débit, et chaque
+   réplique est dite phrase par phrase avec une légère courbe
+   d'intonation (ça monte sur les questions, ça se pose en fin de
+   phrase) au lieu d'un bloc monotone de robot. ---- */
 var LINES={
   start:["À moi de jouer, tremblez !","Je vise… je vise… je rate pas.",
     "Quelqu'un a vu mon bazooka ?","C'est mon tour, les enfants !",
@@ -1145,16 +1171,72 @@ var LINES={
   water:["Je sais pas nager !","Glou glou…","L'eau est froide !"],
   win:["On est les champions !","La coupe à la maison !","Trop facile !"]
 };
-var frVoice=null;
+var frVoices=[],frVoice=null;
+function voiceScore(v){
+  var name=String(v.name||'').toLowerCase(),lang=String(v.lang||'').toLowerCase(),sc=0;
+  if(lang==='fr-fr')sc+=40;
+  else if(lang.indexOf('fr')===0)sc+=22;
+  else return -999;
+  if(/natural|neural/.test(name))sc+=70;          /* voix neurales : les plus humaines */
+  if(/online/.test(name))sc+=38;
+  if(/premium|enhanced/.test(name))sc+=48;
+  if(/google/.test(name))sc+=34;
+  if(/siri/.test(name))sc+=34;
+  if(/microsoft/.test(name))sc+=12;
+  if(/denise|henri|eloise|éloise|vivienne|rémy|remy|aurélie|aurelie|amélie|amelie|audrey|thomas|marie|julie|paul/.test(name))sc+=22;
+  if(v.localService===false)sc+=10;               /* en ligne = souvent plus naturel */
+  if(v.default)sc+=4;
+  if(/espeak|festival|mbrola/.test(name))sc-=90;  /* le robot pur, en dernier recours */
+  if(/compact/.test(name))sc-=42;
+  return sc;
+}
 function refreshVoices(){
   try{
     var vs=window.speechSynthesis?speechSynthesis.getVoices():[];
-    frVoice=vs.filter(function(v){return /^fr/i.test(v.lang);})[0]||null;
+    frVoices=vs.map(function(v){return {v:v,sc:voiceScore(v)};})
+      .filter(function(o){return o.sc>-999;})
+      .sort(function(a,b){return b.sc-a.sc;})
+      .map(function(o){return o.v;});
+    frVoice=frVoices[0]||null;
   }catch(e){}
 }
 if(window.speechSynthesis){
   refreshVoices();
   try{speechSynthesis.onvoiceschanged=refreshVoices;}catch(e){}
+}
+/* chaque ver a sa voix (parmi les meilleures, si elles se valent),
+   son débit de base et son pitch : on reconnaît qui parle */
+function wormVoiceProfile(w){
+  if(!frVoices.length)refreshVoices();
+  var h=0,name=String(w.name||'ver');
+  for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+  var pool=frVoices.slice(0,4);
+  if(pool.length>1){
+    var best=voiceScore(pool[0]);
+    pool=pool.filter(function(v){return voiceScore(v)>=best-28;});
+  }
+  return {
+    voice:pool.length?pool[h%pool.length]:null,
+    pitch:w.voicePitch||1.45,
+    rate:0.99+(h%14)/100            /* 0,99 à 1,12 selon le ver */
+  };
+}
+/* découpe en phrases / propositions : la synthèse respire entre
+   les morceaux au lieu de réciter d'une traite */
+function speechChunks(text){
+  var parts=String(text).match(/[^.!?…]+(?:\.\.\.|[.!?…]+)?/g)||[text];
+  var out=[];
+  parts.forEach(function(p){
+    p=p.trim();if(!p)return;
+    if(p.length>34&&p.indexOf(',')>0){
+      var subs=p.split(/,\s+/);
+      subs.forEach(function(sub,i){
+        sub=sub.trim();
+        if(sub)out.push(sub+(i<subs.length-1?',':''));
+      });
+    }else out.push(p);
+  });
+  return out.length?out:[text];
 }
 var speechHideT=null;
 function showSpeech(w,text){
@@ -1171,22 +1253,46 @@ function showSpeech(w,text){
   speechHideT=setTimeout(function(){el.classList.remove('on');},
     Math.max(1700,text.length*62));
 }
+var speakToken=0;
 function speakLine(w,pool,prob){
   if(!SET.voices||!w||!pool||!pool.length)return;
   if(prob!==undefined&&Math.random()>prob)return;
   var text=pickOne(pool);
-  w.talkT=Math.max(w.talkT||0,Math.min(3.2,.7+text.length*.055));
+  w.talkT=Math.max(w.talkT||0,Math.min(3.6,.7+text.length*.06));
+  showSpeech(w,text);                /* la bulle reste, quoi que dise la voix */
   var synth=window.speechSynthesis;
-  if(synth&&synth.speaking&&synth.pending)return; /* pas d'embouteillage vocal */
-  showSpeech(w,text);
   if(!synth)return;
-  try{
-    var u=new SpeechSynthesisUtterance(text);
-    u.lang='fr-FR';if(frVoice)u.voice=frVoice;
-    u.pitch=w.voicePitch||1.8;   /* pitch +3 : voix de chipmunk assumée */
-    u.rate=1.08;u.volume=clamp(SET.volume,0,1);
-    synth.speak(u);
-  }catch(e){}
+  var prof=wormVoiceProfile(w);
+  var chunks=speechChunks(text);
+  var myToken=++speakToken;
+  function doSpeak(){
+    if(myToken!==speakToken||!SET.voices)return;
+    try{
+      if(synth.paused)synth.resume();
+      chunks.forEach(function(chunk,i){
+        var u=new SpeechSynthesisUtterance(chunk);
+        u.lang=(prof.voice&&prof.voice.lang)||'fr-FR';
+        if(prof.voice)u.voice=prof.voice;
+        /* intonation : on attaque un peu haut, on se pose en fin de
+           réplique, les questions remontent, les « ! » pétillent */
+        var contour=chunks.length>1?(0.09-0.13*(i/(chunks.length-1))):0;
+        var tail=/\?\s*$/.test(chunk)?0.16:
+          (/!\s*$/.test(chunk)?0.07:(/…\s*$/.test(chunk)?-0.05:0));
+        u.pitch=clamp(prof.pitch+contour+tail+rand(-.035,.035),0.9,1.85);
+        var rate=prof.rate+rand(-.03,.03)+
+          (/…\s*$/.test(chunk)?-0.07:0)+(/!\s*$/.test(chunk)?0.04:0);
+        if(chunk.length>42)rate-=0.04;
+        u.rate=clamp(rate,0.88,1.22);
+        u.volume=clamp(SET.volume,0,1);
+        synth.speak(u);
+      });
+    }catch(e){}
+  }
+  /* pas d'embouteillage : la réplique fraîche remplace l'ancienne */
+  if(synth.speaking||synth.pending){
+    try{synth.cancel();}catch(e){}
+    setTimeout(doSpeak,70);
+  }else doSpeak();
 }
 
 
@@ -2597,54 +2703,405 @@ function makeHelmetTexture(){
   helmetTex.wrapS=THREE.RepeatWrapping;helmetTex.colorSpace=THREE.SRGBColorSpace;
   return helmetTex;
 }
-function makeWormMesh(team,idx){
+/* ================= Vers polymorphes =================
+   À chaque partie, chaque ver a sa tête : taille, corpulence,
+   accessoire et expression tirés sans doublon dans l'équipe
+   (graine d'île = mêmes vers des deux côtés en ligne). La teinte
+   de peau bouge à peine, la couleur d'équipe reste le casque.
+   Et dans chaque équipe, un « ahuri » : gros yeux globuleux,
+   énorme museau brillant, peau lisse et luisante, regard de travers.
+   Les collisions ne changent pas : c'est du visuel, ±10 % de taille. */
+var WORM_ACC=['glasses','sunglasses','mustache','bandana','cap','bonnet',
+  'bowtie','scarf','monocle','headphones','antenna','flower','beard',
+  'earring','bandage'];
+var WORM_EXPR=[
+  {id:'joyeux',eye:1.05,lid:1,browAng:-.12,mouth:1.25,mouthArc:2.9,cheek:1.2},
+  {id:'grincheux',eye:.92,lid:.82,browAng:.38,brow:1.35,mouth:.8,mouthArc:2.2,mouthTilt:.14,cheek:.4},
+  {id:'etonne',eye:1.3,pupil:.8,lid:1,browAng:-.3,browY:.05,mouth:.55,mouthArc:6.283,cheek:.8},
+  {id:'endormi',eye:.95,lid:.48,browAng:-.05,mouth:.85,cheek:.7},
+  {id:'malicieux',eye:1.02,lid:.9,browAsym:.3,mouth:1.05,mouthTilt:-.38,mouthX:.05,cheek:.9},
+  {id:'fier',eye:.94,lid:.88,browAng:.18,mouth:.9,mouthTilt:.18,cheek:.5},
+  {id:'timide',eye:1.12,pupil:1.15,lid:.92,browAng:-.22,mouth:.75,cheek:1.5},
+  {id:'concentre',eye:.9,pupil:.85,lid:.95,browAng:.25,brow:1.2,mouth:.7,mouthArc:1.7,cheek:.45}
+];
+var ACC_COLORS=[0xf2c230,0x7d4a94,0x2ea88a,0xff7a2e,0x3a3f44,0xf2f2f2,0xd81f6e,0x59b8e8];
+var BROW_COLORS=[0x6e4426,0x2e2118,0x9a9a9a,0xc8a24a,0x8a4a2a];
+function normalizeProfile(p){
+  p=p||{};
+  var d={acc:'glasses',expr:'joyeux',size:1,bulk:1,height:1,head:1,headY:0,
+    eye:1,pupil:1,pupilX:0,pupilY:0,eyeGap:.21,eyeY:.12,lid:1,
+    brow:1,browLen:1,browAng:0,browAsym:0,browY:0,browColor:0,
+    mouth:1,mouthArc:Math.PI,mouthTilt:0,mouthX:0,mouthY:0,cheek:1,
+    tint:0,accColor:0,helmet:1,helmetTilt:0,tail:1,arm:1,
+    nose:0,freckles:false,teeth:false,special:null};
+  for(var k in d)if(p[k]===undefined)p[k]=d[k];
+  return p;
+}
+function shuffledDeck(rng,arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j=Math.floor(rng()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+function applyAhuri(p){
+  /* le look de la photo : museau énorme, yeux globuleux, ahuri total */
+  p.special='ahuri';p.acc='ahuri';p.expr='ahuri';
+  p.eye=1.62;p.pupil=.55;p.pupilX=.055;p.pupilY=-.06;
+  p.eyeGap=.175;p.eyeY=.17;p.lid=1;p.browAng=-.18;
+  p.bulk=1.18;p.head=1.12;
+  p.mouth=.7;p.mouthY=-.3;p.cheek=0;p.nose=0;p.teeth=false;
+  return p;
+}
+function makeTeamProfiles(rng,perTeam){
+  var accDeck=shuffledDeck(rng,WORM_ACC);
+  var exprDeck=shuffledDeck(rng,WORM_EXPR);
+  var sizeDeck=shuffledDeck(rng,[.9,.97,1.04,1.11,.94,1.08,1,.87]);
+  var bulkDeck=shuffledDeck(rng,[.86,1.2,.96,1.1,1.24,.91,1.02,1.15]);
+  var ahuriSlot=Math.floor(rng()*perTeam);
+  var out=[];
+  for(var i=0;i<perTeam;i++){
+    var ex=exprDeck[i%exprDeck.length];
+    var p={acc:accDeck[i%accDeck.length],expr:ex.id,
+      size:sizeDeck[i%sizeDeck.length]+(rng()-.5)*.016,
+      bulk:bulkDeck[i%bulkDeck.length]+(rng()-.5)*.024,
+      height:.95+rng()*.1,head:.92+rng()*.2,
+      eyeGap:.19+rng()*.05,eyeY:.1+rng()*.05,
+      tint:Math.floor(rng()*4),accColor:Math.floor(rng()*ACC_COLORS.length),
+      browColor:Math.floor(rng()*BROW_COLORS.length),
+      brow:.85+rng()*.5,browLen:.85+rng()*.4,
+      helmet:.95+rng()*.12,helmetTilt:(rng()-.5)*.22,
+      tail:.85+rng()*.4,arm:.9+rng()*.25,
+      nose:rng()<.4?.5+rng()*.7:0,freckles:rng()<.35,teeth:rng()<.3};
+    ['eye','pupil','lid','browAng','browAsym','browY','mouth','mouthArc',
+     'mouthTilt','mouthX','cheek'].forEach(function(k){
+      if(ex[k]!==undefined)p[k]=ex[k];
+    });
+    if(p.eye)p.eye*=0.96+rng()*.08;
+    p.headY=(p.height-1)*1.5;
+    normalizeProfile(p);
+    if(i===ahuriSlot)applyAhuri(p);
+    out.push(p);
+  }
+  return out;
+}
+function randomProfile(team){
+  var used={};
+  worms.forEach(function(w){
+    if(w.team===team&&w.profile)used[w.profile.acc]=true;
+  });
+  var free=WORM_ACC.filter(function(a){return !used[a];});
+  var p=makeTeamProfiles(Math.random,1)[0];
+  if(free.length&&p.special!=='ahuri')
+    p.acc=free[Math.floor(Math.random()*free.length)];
+  if(p.special==='ahuri'){ /* l'ahuri ne naît qu'au spawn, pas en cours de partie */
+    p.special=null;p.acc=free.length?free[0]:'glasses';
+  }
+  return p;
+}
+function cloneProfile(p,sizeMul){
+  if(!p)return null;
+  var c={};for(var k in p)c[k]=p[k];
+  if(sizeMul)c.size*=sizeMul;
+  return c;
+}
+/* code compact transmis à l'invité réseau (moitiés de hache comprises) */
+function profileCode(p){
+  if(!p)return null;
+  return [Math.max(0,WORM_ACC.indexOf(p.acc)),
+    Math.max(0,WORM_EXPR.map(function(e){return e.id;}).indexOf(p.expr)),
+    Math.round(p.size*100),Math.round(p.bulk*100),Math.round(p.height*100),
+    Math.round(p.head*100),p.tint,p.accColor,p.browColor,
+    Math.round(p.eye*100),Math.round(p.helmet*100),
+    Math.round(p.helmetTilt*100),Math.round((p.nose||0)*100),
+    p.freckles?1:0,p.teeth?1:0,p.special==='ahuri'?1:0,
+    Math.round(p.tail*100),Math.round(p.arm*100),
+    Math.round(p.eyeGap*100),Math.round(p.brow*100)];
+}
+function profileFromCode(c){
+  if(!c||!c.length)return null;
+  var ex=WORM_EXPR[c[1]%WORM_EXPR.length]||WORM_EXPR[0];
+  var p={acc:WORM_ACC[c[0]%WORM_ACC.length],expr:ex.id,
+    size:c[2]/100,bulk:c[3]/100,height:c[4]/100,head:c[5]/100,
+    tint:c[6],accColor:c[7],browColor:c[8],eye:c[9]/100,
+    helmet:c[10]/100,helmetTilt:c[11]/100,nose:c[12]/100,
+    freckles:!!c[13],teeth:!!c[14],tail:c[16]/100,arm:c[17]/100,
+    eyeGap:(c[18]||21)/100,brow:(c[19]||100)/100};
+  ['pupil','lid','browAng','browAsym','browY','mouth','mouthArc',
+   'mouthTilt','mouthX','cheek'].forEach(function(k){
+    if(ex[k]!==undefined)p[k]=ex[k];
+  });
+  p.headY=(p.height-1)*1.5;
+  normalizeProfile(p);
+  if(c[15])applyAhuri(p);
+  return p;
+}
+/* accessoire du ver : attaché à la tête (ou au cou), il suit les
+   animations existantes sans les gêner. Les pièces « équipe »
+   utilisent exactement TEAMCOL : le bisou recruteur les recolore. */
+function buildAccessory(team,prof,head,bg,FZ){
+  var acc=prof.acc;
+  if(!acc||acc==='ahuri')return null;
+  var teamMat=new THREE.MeshStandardMaterial({color:TEAMCOL[team],roughness:.55});
+  var accMat=new THREE.MeshStandardMaterial({
+    color:ACC_COLORS[prof.accColor%ACC_COLORS.length],roughness:.45});
+  var darkMat=new THREE.MeshStandardMaterial({color:0x22262e,roughness:.35,metalness:.4});
+  var goldMat=new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.25,metalness:.85});
+  var hairMat=new THREE.MeshStandardMaterial({
+    color:BROW_COLORS[prof.browColor%BROW_COLORS.length],roughness:.85});
   var g=new THREE.Group();
+  function add(mesh,x,y,z,parent){
+    mesh.position.set(x,y,z);mesh.castShadow=true;
+    (parent||g).add(mesh);return mesh;
+  }
+  var bulkF=Math.max(1,prof.bulk*.94);
+  if(acc==='glasses'||acc==='sunglasses'){
+    [-1,1].forEach(function(sd){
+      if(acc==='glasses'){
+        add(new THREE.Mesh(new THREE.TorusGeometry(.175,.024,8,22),darkMat),
+          sd*prof.eyeGap,prof.eyeY,FZ+.14);
+      }else{
+        var lens=add(new THREE.Mesh(new THREE.BoxGeometry(.31,.21,.05),
+          new THREE.MeshStandardMaterial({color:0x14181f,roughness:.12,metalness:.5,
+            envMapIntensity:1.4})),sd*prof.eyeGap,prof.eyeY,FZ+.13);
+        lens.rotation.z=sd*-.05;
+      }
+      var temple=add(new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.5,6),darkMat),
+        sd*(prof.eyeGap+.19),prof.eyeY+.05,FZ-.12);
+      temple.rotation.x=Math.PI/2;
+    });
+    var bridge=add(new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.14,6),darkMat),
+      0,prof.eyeY+.05,FZ+.14);
+    bridge.rotation.z=Math.PI/2;
+    head.add(g);
+  }else if(acc==='mustache'){
+    [-1,1].forEach(function(sd){
+      var m=add(new THREE.Mesh(new THREE.CapsuleGeometry(.058,.24,4,10),hairMat),
+        sd*.14,-.03,FZ+.1);
+      m.rotation.z=sd*1.22;m.rotation.y=sd*-.25;
+    });
+    add(new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),hairMat),0,-.015,FZ+.11);
+    head.add(g);
+  }else if(acc==='beard'){
+    var beard=add(new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),hairMat),
+      0,-.4,FZ-.16);
+    beard.scale.set(1.02,.92,.62);
+    head.add(g);
+  }else if(acc==='bandana'){
+    var band=add(new THREE.Mesh(
+      new THREE.CylinderGeometry(.585*bulkF,.605*bulkF,.19,22,1,true),
+      new THREE.MeshStandardMaterial({color:TEAMCOL[team],roughness:.7,
+        side:THREE.DoubleSide})),0,.02,0);
+    add(new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),teamMat),.3,.04,-.52*bulkF);
+    [-1,1].forEach(function(sd){
+      var tailB=add(new THREE.Mesh(new THREE.BoxGeometry(.13,.42,.04),teamMat),
+        .3+sd*.09,-.22,-.56*bulkF);
+      tailB.rotation.z=sd*.28;tailB.rotation.x=.3;
+    });
+    head.add(g);
+  }else if(acc==='cap'){
+    var dome=add(new THREE.Mesh(
+      new THREE.SphereGeometry(.62,20,12,0,TAU,0,Math.PI*.52),accMat),0,.34,0);
+    dome.scale.set(bulkF,.62,bulkF);
+    var visor=add(new THREE.Mesh(new THREE.SphereGeometry(.37,16,10),accMat),
+      0,.36,FZ+.18);
+    visor.scale.set(1.05,.13,1.2);
+    add(new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),teamMat),0,.74,0);
+    head.add(g);
+  }else if(acc==='bonnet'){
+    var cone=add(new THREE.Mesh(new THREE.ConeGeometry(.44,.88,16),accMat),
+      .06,.78,0);
+    cone.rotation.z=.16;
+    var rim=add(new THREE.Mesh(new THREE.TorusGeometry(.45,.1,10,22),teamMat),
+      0,.38,0);
+    rim.rotation.x=Math.PI/2;rim.scale.set(bulkF,bulkF,1);
+    add(new THREE.Mesh(new THREE.SphereGeometry(.15,12,10),
+      new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9})),.2,1.22,0);
+    head.add(g);
+  }else if(acc==='bowtie'){
+    [-1,1].forEach(function(sd){
+      var wing=add(new THREE.Mesh(new THREE.ConeGeometry(.17,.32,12),accMat),
+        sd*.17,1.3,.56*prof.bulk,bg);
+      wing.rotation.z=sd*Math.PI/2;wing.scale.z=.55;
+    });
+    add(new THREE.Mesh(new THREE.SphereGeometry(.095,12,10),accMat),
+      0,1.3,.58*prof.bulk,bg);
+  }else if(acc==='scarf'){
+    var ring=add(new THREE.Mesh(new THREE.TorusGeometry(.52*prof.bulk,.135,12,24),
+      teamMat),0,1.44,0,bg);
+    ring.rotation.x=Math.PI/2;
+    var tailS=add(new THREE.Mesh(new THREE.BoxGeometry(.24,.54,.07),teamMat),
+      .3,1.08,.52*prof.bulk,bg);
+    tailS.rotation.z=.14;
+    var stripe=add(new THREE.Mesh(new THREE.BoxGeometry(.25,.09,.075),accMat),
+      .26,.92,.53*prof.bulk,bg);
+    stripe.rotation.z=.14;
+  }else if(acc==='monocle'){
+    add(new THREE.Mesh(new THREE.TorusGeometry(.195,.026,8,24),goldMat),
+      prof.eyeGap,prof.eyeY,FZ+.15);
+    var chain=add(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.62,5),goldMat),
+      prof.eyeGap+.2,prof.eyeY-.32,FZ+.02);
+    chain.rotation.z=.22;
+    head.add(g);
+  }else if(acc==='headphones'){
+    var arc=add(new THREE.Mesh(
+      new THREE.TorusGeometry(.67*bulkF,.055,10,26,Math.PI),darkMat),0,.16,0);
+    [-1,1].forEach(function(sd){
+      var pad=add(new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.11,16),accMat),
+        sd*.64*bulkF,.12,0);
+      pad.rotation.z=Math.PI/2;
+      var cushion=add(new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.05,14),darkMat),
+        sd*.6*bulkF,.12,0);
+      cushion.rotation.z=Math.PI/2;
+    });
+    head.add(g);
+  }else if(acc==='antenna'){
+    var rod=add(new THREE.Mesh(new THREE.CylinderGeometry(.02,.026,.58,6),darkMat),
+      .24,.88,0);
+    rod.rotation.z=-.24;
+    add(new THREE.Mesh(new THREE.SphereGeometry(.135,14,11),
+      new THREE.MeshStandardMaterial({
+        color:ACC_COLORS[prof.accColor%ACC_COLORS.length],
+        emissive:ACC_COLORS[prof.accColor%ACC_COLORS.length],
+        emissiveIntensity:.55,roughness:.3})),.31,1.18,0);
+    head.add(g);
+  }else if(acc==='flower'){
+    var fg=new THREE.Group();fg.position.set(.44,.5,.36);fg.rotation.y=.65;
+    fg.rotation.x=-.3;head.add(fg);
+    for(var i=0;i<6;i++){
+      var a=i/6*TAU;
+      var petal=new THREE.Mesh(new THREE.SphereGeometry(.095,10,8),
+        new THREE.MeshStandardMaterial({color:0xff8ab0,roughness:.55}));
+      petal.position.set(Math.cos(a)*.13,Math.sin(a)*.13,0);
+      petal.scale.z=.45;petal.castShadow=true;fg.add(petal);
+    }
+    var center=new THREE.Mesh(new THREE.SphereGeometry(.085,12,10),
+      new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.5}));
+    center.scale.z=.6;fg.add(center);
+  }else if(acc==='earring'){
+    add(new THREE.Mesh(new THREE.SphereGeometry(.045,8,7),goldMat),.55*bulkF,-.04,.06);
+    var hoop=add(new THREE.Mesh(new THREE.TorusGeometry(.115,.03,8,20),goldMat),
+      .56*bulkF,-.18,.06);
+    hoop.rotation.y=.35;
+    head.add(g);
+  }else if(acc==='bandage'){
+    var bandMat=new THREE.MeshStandardMaterial({color:0xf2d8ae,roughness:.8});
+    [-.6,.6].forEach(function(rz){
+      var strip=add(new THREE.Mesh(new THREE.BoxGeometry(.28,.095,.03),bandMat),
+        -.38,-.02,FZ+.03);
+      strip.rotation.z=rz;strip.rotation.y=-.45;
+    });
+    head.add(g);
+  }
+  return g;
+}
+
+function makeWormMesh(team,idx,prof){
+  prof=normalizeProfile(prof||randomProfile(team));
+  var ahuri=prof.special==='ahuri';
+  var g=new THREE.Group();
+  g.scale.setScalar(prof.size); /* taille du ver (visuel, collisions inchangées) */
   /* groupe déformable (squash & stretch) : tout le corps, pas l'arme ni l'étiquette */
   var bg=new THREE.Group();g.add(bg);
-  var variant=(idx||0)%4;
+  var variant=((prof.tint!==undefined?prof.tint:(idx||0))%4+4)%4;
   var skinTex=skinTexture(variant);
-  var tints=[0xffffff,0xffe9d6,0xf7dbc4,0xfff3e4];
-  var skin=new THREE.MeshPhysicalMaterial({map:skinTex,bumpMap:skinTex,bumpScale:.35,
-    color:tints[variant],roughness:.42,clearcoat:.38,clearcoatRoughness:.55,
-    sheen:.35,sheenColor:new THREE.Color(0xffb088),sheenRoughness:.6,envMapIntensity:.75});
+  /* teinte à peine touchée, comme demandé ; l'ahuri seul est rose et luisant */
+  var tints=[0xffffff,0xfff6ec,0xfbe8d8,0xfffaf2];
+  var skin=ahuri?
+    new THREE.MeshPhysicalMaterial({map:skinTex,color:0xff9d94,
+      roughness:.12,clearcoat:1,clearcoatRoughness:.12,
+      sheen:.2,sheenColor:new THREE.Color(0xffc0b0),envMapIntensity:1.15}):
+    new THREE.MeshPhysicalMaterial({map:skinTex,bumpMap:skinTex,bumpScale:.35,
+      color:tints[variant],roughness:.42,clearcoat:.38,clearcoatRoughness:.55,
+      sheen:.35,sheenColor:new THREE.Color(0xffb088),sheenRoughness:.6,envMapIntensity:.75});
   skin.userData.dlssSlot='wormSkin';
   /* corps : profil tourné (lathe) — base dodue, tête ronde */
   var pts=[];
   [[.01,0],[.52,.02],[.68,.28],[.7,.62],[.62,1.0],[.56,1.38],[.58,1.72],[.52,2.02],[.36,2.26],[.12,2.38],[.01,2.4]]
-    .forEach(function(p){pts.push(new THREE.Vector2(p[0],p[1]));});
+    .forEach(function(p){
+      /* corpulence : le ventre prend plus que la tête */
+      var belly=1+(prof.bulk-1)*.55*Math.exp(-Math.pow(p[1]-.72,2)/.42);
+      pts.push(new THREE.Vector2(p[0]*prof.bulk*belly,p[1]*prof.height));
+    });
   var body=new THREE.Mesh(new THREE.LatheGeometry(pts,26),skin);
   body.castShadow=true;bg.add(body);
   /* queue (remue selon l'humeur) */
   var tail=new THREE.Mesh(new THREE.ConeGeometry(.3,.95,12),skin);
-  tail.position.set(0,.28,-.72);tail.rotation.x=-Math.PI/2.5;tail.castShadow=true;bg.add(tail);
+  tail.position.set(0,.28,-.72*prof.bulk);tail.rotation.x=-Math.PI/2.5;
+  tail.scale.setScalar(prof.tail);tail.castShadow=true;bg.add(tail);
   /* tête : sous-groupe pour le retard élastique (follow-through) */
-  var head=new THREE.Group();head.position.y=1.9;bg.add(head);
+  var head=new THREE.Group();head.position.y=1.9+prof.headY;
+  head.scale.setScalar(prof.head);bg.add(head);
+  /* les vers corpulents avancent le visage, sinon il rentre dans le ventre */
+  var FZ=.47+Math.max(0,prof.bulk-1)*.55;
   var eyeW=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.18,envMapIntensity:.9});
   var pupM=new THREE.MeshStandardMaterial({color:0x1c1c22,roughness:.25});
   var eyeGroups=[],pupils=[],brows=[];
   [-1,1].forEach(function(sd){
-    var eg=new THREE.Group();eg.position.set(sd*.21,.12,.47);head.add(eg);
-    var e=new THREE.Mesh(new THREE.SphereGeometry(.16,16,13),eyeW);eg.add(e);
+    var eg=new THREE.Group();eg.position.set(sd*prof.eyeGap,prof.eyeY,FZ);head.add(eg);
+    var e=new THREE.Mesh(new THREE.SphereGeometry(.16,16,13),eyeW);
+    e.scale.setScalar(prof.eye);eg.add(e);
     var p=new THREE.Mesh(new THREE.SphereGeometry(.072,11,9),pupM);
-    p.position.set(0,.02,.125);eg.add(p);pupils.push(p);
+    p.position.set(prof.pupilX,.02+prof.pupilY,.125*prof.eye);
+    p.scale.setScalar(prof.pupil);eg.add(p);pupils.push(p);
     var hi=new THREE.Mesh(new THREE.SphereGeometry(.026,8,6),
       new THREE.MeshBasicMaterial({color:0xffffff}));
-    hi.position.set(.035,.065,.175);eg.add(hi);
+    hi.position.set(.035*prof.eye,.065*prof.eye,.175*prof.eye);
+    hi.scale.setScalar(prof.eye);eg.add(hi);
     eyeGroups.push(eg);
     var brow=new THREE.Mesh(new THREE.CapsuleGeometry(.032,.17,3,8),
-      new THREE.MeshStandardMaterial({color:0x6e4426,roughness:.8}));
-    brow.position.set(sd*.22,.345,.5);brow.rotation.z=Math.PI/2+sd*.28;
+      new THREE.MeshStandardMaterial({
+        color:BROW_COLORS[prof.browColor%BROW_COLORS.length],roughness:.8}));
+    brow.position.set(sd*(prof.eyeGap+.01),.345+prof.browY,FZ+.03);
+    brow.rotation.z=Math.PI/2+sd*(.28+prof.browAng+sd*prof.browAsym);
+    brow.scale.set(prof.brow,prof.browLen,prof.brow);
+    brow.visible=!ahuri; /* l'ahuri n'a pas de sourcils, que des yeux */
     brow.userData.side=sd;head.add(brow);brows.push(brow);
-    var cheek=new THREE.Mesh(new THREE.SphereGeometry(.13,12,9),
-      new THREE.MeshStandardMaterial({color:0xf4906e,roughness:.7,transparent:true,opacity:.5}));
-    cheek.position.set(sd*.37,-.05,.42);cheek.scale.set(1,.72,.45);head.add(cheek);
+    if(prof.cheek>0){
+      var cheek=new THREE.Mesh(new THREE.SphereGeometry(.13,12,9),
+        new THREE.MeshStandardMaterial({color:0xf4906e,roughness:.7,
+          transparent:true,opacity:.5*Math.min(1,prof.cheek)}));
+      cheek.position.set(sd*.37,-.05,FZ-.05);
+      cheek.scale.set(prof.cheek,.72*prof.cheek,.45);head.add(cheek);
+    }
   });
+  /* nez, museau de l'ahuri, taches de rousseur */
+  if(ahuri){
+    var snout=new THREE.Mesh(new THREE.SphereGeometry(.35,22,17),
+      new THREE.MeshPhysicalMaterial({color:0xffa79c,roughness:.1,
+        clearcoat:1,clearcoatRoughness:.1,envMapIntensity:1.2}));
+    snout.position.set(0,-.17,FZ+.06);snout.scale.set(1.16,.84,.96);
+    snout.castShadow=true;head.add(snout);
+  }else if(prof.nose>0){
+    var nose=new THREE.Mesh(new THREE.SphereGeometry(.085*prof.nose+.03,12,10),
+      new THREE.MeshStandardMaterial({color:0xe88a6e,roughness:.5}));
+    nose.position.set(0,-.02,FZ+.09);nose.scale.set(1,.85,.8);head.add(nose);
+  }
+  if(prof.freckles&&!ahuri){
+    var freckMat=new THREE.MeshStandardMaterial({color:0xb0703f,roughness:.8});
+    [[-.3,.02],[-.24,-.04],[-.34,-.05],[.3,.02],[.24,-.04],[.34,-.05],
+     [-.05,-.06],[.05,-.06]].forEach(function(fp){
+      var dot=new THREE.Mesh(new THREE.SphereGeometry(.02,7,6),freckMat);
+      dot.position.set(fp[0],fp[1],FZ+.06);dot.scale.z=.4;head.add(dot);
+    });
+  }
   /* bouche : sourire + bouche ouverte (douleur, chute, ragdoll) */
-  var mouth=new THREE.Mesh(new THREE.TorusGeometry(.13,.032,8,16,Math.PI),pupM);
-  mouth.position.set(0,-.12,.55);mouth.rotation.z=Math.PI;head.add(mouth);
-  var mouthOpen=new THREE.Mesh(new THREE.SphereGeometry(.13,13,10),
+  var mouth=new THREE.Mesh(
+    new THREE.TorusGeometry(.13*prof.mouth,.032,8,16,prof.mouthArc),pupM);
+  mouth.position.set(prof.mouthX,-.12+prof.mouthY,FZ+.08);
+  mouth.rotation.z=Math.PI+(Math.PI-prof.mouthArc)/2+prof.mouthTilt;
+  head.add(mouth);
+  if(prof.teeth&&!ahuri){
+    [-1,1].forEach(function(sd){
+      var tooth=new THREE.Mesh(new THREE.BoxGeometry(.07,.11,.03),
+        new THREE.MeshStandardMaterial({color:0xffffff,roughness:.35}));
+      tooth.position.set(sd*.045,-.17,FZ+.08);head.add(tooth);
+    });
+  }
+  var mouthOpen=new THREE.Mesh(new THREE.SphereGeometry(.13*prof.mouth,13,10),
     new THREE.MeshStandardMaterial({color:0x7a2430,roughness:.55}));
-  mouthOpen.position.set(0,-.15,.53);mouthOpen.scale.set(1,.01,.45);
+  mouthOpen.position.set(prof.mouthX,-.15+prof.mouthY,FZ+.06);
+  mouthOpen.scale.set(1,.01,.45);
   mouthOpen.visible=false;head.add(mouthOpen);
   var tongue=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),
     new THREE.MeshStandardMaterial({color:0xe86a7a,roughness:.5}));
@@ -2658,28 +3115,36 @@ function makeWormMesh(team,idx){
   var brim=new THREE.Mesh(new THREE.CylinderGeometry(.63,.66,.09,20),
     new THREE.MeshStandardMaterial({color:TEAMCOL[team],roughness:.4,metalness:.2}));
   brim.position.y=-.01;helmetGroup.add(brim);
-  helmetGroup.position.y=.16;head.add(helmetGroup);
+  helmetGroup.position.y=.16;
+  helmetGroup.scale.setScalar(prof.helmet*Math.max(1,prof.bulk*.92));
+  helmetGroup.rotation.z=prof.helmetTilt;
+  head.add(helmetGroup);
+  var accessory=buildAccessory(team,prof,head,bg,FZ);
   /* bras (animés : balancier, visée, moulinet en ragdoll) */
   var arms=[];
   [-1,1].forEach(function(s){
     var arm=new THREE.Mesh(new THREE.CapsuleGeometry(.11,.42,4,10),skin);
-    arm.position.set(s*.62,1.35,.18);arm.rotation.z=s*.7;arm.rotation.x=-.5;arm.castShadow=true;
+    arm.position.set(s*.62*Math.max(.9,prof.bulk),1.35,.18);
+    arm.scale.set(1,prof.arm,1);
+    arm.rotation.z=s*.7;arm.rotation.x=-.5;arm.castShadow=true;
     arm.userData.side=s;bg.add(arm);arms.push(arm);
   });
   /* jetpack dorsal (toujours visible : c'est un outil, pas une arme) */
-  [-.34,.34].forEach(function(x){
+  [-.34,.34].forEach(function(x0){
+    var x=x0*Math.max(.9,prof.bulk);
     var tank=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.62,4,12),
       new THREE.MeshStandardMaterial({color:0xb8c4cc,roughness:.3,metalness:.75,envMapIntensity:1.3}));
-    tank.position.set(x,1.42,-.54);tank.castShadow=true;bg.add(tank);
+    tank.position.set(x,1.42,-.54*prof.bulk);tank.castShadow=true;bg.add(tank);
     var cap=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),
       new THREE.MeshStandardMaterial({color:TEAMCOL[team],roughness:.35,metalness:.4}));
-    cap.position.set(x,1.98,-.54);bg.add(cap);
+    cap.position.set(x,1.98,-.54*prof.bulk);bg.add(cap);
     var nozzle=new THREE.Mesh(new THREE.ConeGeometry(.15,.3,10),
       new THREE.MeshStandardMaterial({color:0x3a3f44,roughness:.4,metalness:.7}));
-    nozzle.position.set(x,.82,-.54);nozzle.rotation.x=Math.PI;bg.add(nozzle);
+    nozzle.position.set(x,.82,-.54*prof.bulk);nozzle.rotation.x=Math.PI;bg.add(nozzle);
   });
   /* armes (groupe pivot à l'épaule) */
-  var aim=new THREE.Group();aim.position.set(.34,1.62,.25);g.add(aim);
+  var aim=new THREE.Group();
+  aim.position.set(.34*Math.min(prof.bulk,1.15),1.62,.25);g.add(aim);
   var weapons={};
   (function(){ /* bazooka */
     var w=new THREE.Group();
@@ -2975,7 +3440,8 @@ function makeWormMesh(team,idx){
     aim.add(w);weapons.mother=w;
   })();
   return {group:g,aim:aim,weapons:weapons,body:body,bodyGroup:bg,head:head,eyeGroups:eyeGroups,
-    pupils:pupils,brows:brows,mouth:mouth,mouthOpen:mouthOpen,tail:tail,arms:arms,helmet:helmetGroup};
+    pupils:pupils,brows:brows,mouth:mouth,mouthOpen:mouthOpen,tail:tail,arms:arms,
+    helmet:helmetGroup,profile:prof,accessory:accessory};
 }
 function spawnWorms(){
   worms.forEach(function(w){scene.remove(w.mesh);});
@@ -3019,10 +3485,13 @@ function spawnWorms(){
     }
     return {x:x,z:z};
   }
+  /* polymorphisme : profils tirés de la graine d'île, identiques
+     chez l'hôte et l'invité, sans doublon dans chaque équipe */
+  var teamProfiles=[makeTeamProfiles(srng,perTeam),makeTeamProfiles(srng,perTeam)];
   for(var team=0;team<2;team++)for(var i=0;i<perTeam;i++){
     var fb=fallback[i%fallback.length];
     var s=spots[team][i]||landNear((team?1:-1)*fb[0],fb[1]);
-    var parts=makeWormMesh(team,i+team*2);
+    var parts=makeWormMesh(team,i+team*2,teamProfiles[team][i]);
     var w={
       team:team,name:NAMES[team][i%NAMES[team].length],hp:100,alive:true,
       pos:new THREE.Vector3(s.x,getH(s.x,s.z),s.z),
@@ -3031,7 +3500,7 @@ function spawnWorms(){
       arms:parts.arms,helmet:parts.helmet,helmetOff:false,label:null,
       bodyGroup:parts.bodyGroup,head:parts.head,eyeGroups:parts.eyeGroups,
       pupils:parts.pupils,brows:parts.brows,mouth:parts.mouth,
-      mouthOpen:parts.mouthOpen,tail:parts.tail,
+      mouthOpen:parts.mouthOpen,tail:parts.tail,profile:parts.profile,
       labelCanvas:null,labelTex:null,
       /* ragdoll */
       ragdoll:false,ragT:0,tumbleX:0,tumbleZ:0,spinX:0,spinZ:0,corpseT:-1,gravT:0,trembleT:0,
@@ -3041,12 +3510,14 @@ function spawnWorms(){
       phase:srand2(0,TAU),movePhase:srand2(0,TAU),hurtT:0,mouthAmt:0,
       blinkT:srand2(1,4),blink:0,prevX:s.x,prevZ:s.z,prevYaw:team===0?Math.PI/2:-Math.PI/2,
       bumpT:0,splitHalf:false,bodyScaleY:1,
-      stats:newStats(),voicePitch:rand(1.55,1.95),talkT:0,
+      stats:newStats(),voicePitch:rand(1.3,1.6),talkT:0,
       lastHitBy:null,lastHitAt:0,heldId:null,tearT:0,sobT:0,baaT:0
     };
     w.mesh.position.copy(w.pos);
     w.mesh.rotation.order='YXZ';w.mesh.rotation.y=w.yaw;
-    w.label=makeLabel(w);w.mesh.add(w.label);
+    w.label=makeLabel(w);
+    if(parts.profile)w.label.position.y=3.35+parts.profile.headY;
+    w.mesh.add(w.label);
     scene.add(w.mesh);
     worms.push(w);
   }
@@ -3611,6 +4082,7 @@ function startMatch(seedOpt){
   $('pauseScreen').classList.add('hidden');$('settingsScreen').classList.add('hidden');
   ['hud','controls','weapons','topBtns','pitchBar','jetWrap'].forEach(function(id){
     $(id).classList.remove('hidden');});
+  announceMouseCam();
   if(isNetHost()){
     /* même graine d'île des deux côtés, l'hôte simule tout */
     NET.started=true;NET.guestEndShown=false;
@@ -3747,6 +4219,7 @@ function checkEnd(){
   var a=teamAlive(0).length,b=teamAlive(1).length;
   if(a>0&&b>0)return false;
   G.state='over';trajDots.visible=false;G.dropPendingT=0;G.controlled=null;
+  exitMouseCam(); /* le palmarès et la revanche se cliquent au curseur */
   var title,text;
   if(a===0&&b===0){title='🤝 Match nul !';text='Il ne reste plus un seul ver debout. Quelle boucherie !';}
   else{
@@ -5452,8 +5925,9 @@ function explode(pos,radius,maxDmg,owner,holy,visualOnly){
    34 dégâts normaux), une équipe plafonne à 8 vers, et à 1 PV le coup
    est fatal. Les deux moitiés sont projetées latéralement, une à gauche,
    une à droite, en culbute, puis se relèvent. */
-function createWorm(team,name,x,z,yaw){
-  var parts=makeWormMesh(team,Math.floor(Math.random()*4)+team*2);
+function createWorm(team,name,x,z,yaw,prof){
+  var parts=makeWormMesh(team,Math.floor(Math.random()*4)+team*2,
+    prof||randomProfile(team));
   var w={
     team:team,name:name,hp:100,alive:true,
     pos:new THREE.Vector3(x,getH(x,z),z),
@@ -5462,14 +5936,15 @@ function createWorm(team,name,x,z,yaw){
     arms:parts.arms,helmet:parts.helmet,helmetOff:false,label:null,
     bodyGroup:parts.bodyGroup,head:parts.head,eyeGroups:parts.eyeGroups,
     pupils:parts.pupils,brows:parts.brows,mouth:parts.mouth,
-    mouthOpen:parts.mouthOpen,tail:parts.tail,labelCanvas:null,labelTex:null,
+    mouthOpen:parts.mouthOpen,tail:parts.tail,profile:parts.profile,
+    labelCanvas:null,labelTex:null,
     ragdoll:false,ragT:0,tumbleX:0,tumbleZ:0,spinX:0,spinZ:0,corpseT:-1,gravT:0,trembleT:0,
     cryingT:0,outT:0,
     sq:0,sqV:0,bendX:0,bendZ:0,bendXV:0,bendZV:0,
     phase:rand(0,TAU),movePhase:rand(0,TAU),hurtT:0,mouthAmt:0,
     blinkT:rand(1,4),blink:0,prevX:x,prevZ:z,prevYaw:yaw,
     bumpT:0,splitHalf:false,bodyScaleY:1,
-    stats:newStats(),voicePitch:rand(1.55,1.95),talkT:0,
+    stats:newStats(),voicePitch:rand(1.3,1.6),talkT:0,
     lastHitBy:null,lastHitAt:0,heldId:null,tearT:0,sobT:0,baaT:0
   };
   w.mesh.position.copy(w.pos);
@@ -5503,7 +5978,9 @@ function splitWorm(victim,hitPoint,dir){
   drawLabel(victim);
   /* la moitié « Bas » : nouveau ver jouable, projeté de l'autre côté */
   var bx=origin.x+side.x*.62,bz=origin.z+side.z*.62;
-  var other=createWorm(victim.team,base+'·Bas',bx,bz,victim.yaw);
+  /* la moitié Bas hérite de la tête de l'original, en un peu plus petit */
+  var other=createWorm(victim.team,base+'·Bas',bx,bz,victim.yaw,
+    cloneProfile(victim.profile,.94));
   other.hp=half;other.splitHalf=true;other.bodyScaleY=.8;
   if(other.label)other.label.position.y=2.95;
   other.pos.y=Math.max(getH(bx,bz),origin.y)+.15;
@@ -6078,14 +6555,15 @@ function updateWorm(w,dt){
   /* tête en retard élastique + regard vers la visée */
   var lookTilt=isActive?clamp(-(w.pitch-42)*.0042,-.2,.17):0;
   if(w.heldId==='mother'&&isActive)lookTilt+=.34; /* tête baissée, il pleure */
-  w.head.position.y=1.9-w.sq*.24+bob*.4;
+  var prof=w.profile||{};
+  w.head.position.y=1.9+(prof.headY||0)-w.sq*.24+bob*.4;
   w.head.rotation.x=clamp(-w.bendX*.55+lookTilt-w.sqV*.028,-.55,.55);
   w.head.rotation.z=clamp(-w.bendZ*.6,-.5,.5);
   /* yeux : clignements, regard, écarquillement, tournis en ragdoll */
   w.blinkT-=dt;
   if(w.blinkT<=0){w.blink=.17;w.blinkT=rand(1.6,4.6);}
   if(w.blink>0)w.blink-=dt;
-  var lid=corpse?.42:(w.blink>0?.1:1);
+  var lid=(corpse?.42:(w.blink>0?.1:1))*(prof.lid===undefined?1:prof.lid);
   var eyeScale=(w.hurtT>0||w.ragdoll)?1.16:1;
   w.eyeGroups.forEach(function(eg){eg.scale.set(eyeScale,eyeScale*lid,eyeScale);});
   w.pupils.forEach(function(p){
@@ -6093,18 +6571,19 @@ function updateWorm(w,dt){
       p.position.x=Math.cos(now*9+w.phase)*.045;
       p.position.y=.02+Math.sin(now*9+w.phase)*.045;
     }else{
-      p.position.x=clamp(yawRate*.02,-.04,.04);
-      p.position.y=.02+(isActive?clamp((w.pitch-45)*.0013,-.05,.06):0);
+      p.position.x=(prof.pupilX||0)+clamp(yawRate*.02,-.04,.04);
+      p.position.y=.02+(prof.pupilY||0)+
+        (isActive?clamp((w.pitch-45)*.0013,-.05,.06):0);
     }
-    var ps=(w.hurtT>0)?.62:1;
+    var ps=((w.hurtT>0)?.62:1)*(prof.pupil||1);
     p.scale.set(ps,ps,ps);
   });
   w.brows.forEach(function(b){
     var sd=b.userData.side;
-    var ang=isActive?.62:.28;                 /* concentré quand il vise */
+    var ang=(isActive?.62:.28)+(prof.browAng||0)+sd*(prof.browAsym||0);
     if(w.hurtT>0||w.ragdoll||w.cryingT>0)ang=-.15; /* sourcils levés de douleur / pleurs */
     b.rotation.z+=((Math.PI/2+sd*ang)-b.rotation.z)*Math.min(1,dt*12);
-    b.position.y=.345+((w.hurtT>0)?.06:0);
+    b.position.y=.345+(prof.browY||0)+((w.hurtT>0)?.06:0);
   });
   /* bouche ouverte en douleur / chute / ragdoll */
   var mouthTarget=(corpse?.45:((w.hurtT>0||w.cryingT>0||w.ragdoll||(!w.grounded&&w.vel.y<-9.5))?1:
@@ -6140,11 +6619,12 @@ function updateWorm(w,dt){
     }
   });
   if(w.helmet&&!w.helmetOff){
-    w.helmet.rotation.z=clamp(-w.bendZ*.65,-.5,.5)+(w.ragdoll?Math.sin(now*17)*.3:0);
+    w.helmet.rotation.z=clamp(-w.bendZ*.65,-.5,.5)+
+      (prof.helmetTilt||0)+(w.ragdoll?Math.sin(now*17)*.3:0);
     w.helmet.rotation.x=clamp(-w.bendX*.45,-.45,.45);
   }
   w.aim.rotation.x=-w.pitch*Math.PI/180;
-  w.aim.position.y=1.62-w.sq*.3+bob*.6;
+  w.aim.position.y=1.62+(prof.headY||0)*.6-w.sq*.3+bob*.6;
   if(!corpse)animateHeldWeapon(w,dt,now,moving,moveAmt);
   /* stats de déplacement pour le palmarès (hôte / local uniquement) */
   if(!corpse&&w.stats&&!isNetGuest()&&G.state!=='menu'){
@@ -7207,6 +7687,9 @@ fireBtn.addEventListener('pointerup',releaseFire);
 fireBtn.addEventListener('pointercancel',releaseFire);
 
 window.addEventListener('keydown',function(e){
+  /* en caméra souris, Échap rend d'abord le curseur (le navigateur
+     sort du pointer lock) : il n'ouvre pas la pause au passage */
+  if(e.code==='Escape'&&(mouseCamLocked||performance.now()-mouseCamUnlockT<400))return;
   /* pause / paramètres d'abord : Échap ou P */
   if(e.code==='Escape'||e.code==='KeyP'){
     if(!$('settingsScreen').classList.contains('hidden'))closeSettings();
@@ -7275,6 +7758,8 @@ window.addEventListener('blur',function(){
    recentrer derrière le ver. En FPS, glisser = regard + visée.
    Un tap bref en mode frappe pose le marqueur sur le point touché. */
 var drag=null,camPointers={},pinchD=0,pinchCx=0,pinchCy=0,lastTapT=0;
+var mouseCamLocked=false,mouseCamUnlockT=-1e9,
+  mouseCamFine=!!(window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches);
 function panCamera(dx,dy){
   var fwdX=Math.sin(camYaw),fwdZ=Math.cos(camYaw);
   var rightX=-Math.cos(camYaw),rightZ=Math.sin(camYaw);
@@ -7287,6 +7772,7 @@ function panCamera(dx,dy){
 }
 renderer.domElement.addEventListener('pointerdown',function(e){
   audio();focusGame();
+  if(mouseCamLocked)return; /* caméra souris : pas de glisser, la souris dirige */
   camPointers[e.pointerId]={x:e.clientX,y:e.clientY};
   var ids=Object.keys(camPointers);
   if(ids.length===2){
@@ -7335,10 +7821,12 @@ function endCamPointer(e){
   if(drag&&e.pointerId===drag.id){
     var tapDist=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);
     var tapMs=performance.now()-drag.t0;
-    if(strikeTargeting()&&isHumanTurn()&&tapDist<8&&tapMs<500){
+    if(!mouseCamLocked&&strikeTargeting()&&isHumanTurn()&&tapDist<8&&tapMs<500){
       var pt=screenGroundPoint(e.clientX,e.clientY);
       if(pt){G.strikeTarget={x:clamp(pt.x,-58,58),z:clamp(pt.z,-58,58)};SFX.pop();}
-    }else if(!fpsActive()&&inMatch()&&tapDist<10&&tapMs<320){
+    }else if(!mouseCamLocked&&e.pointerType!=='mouse'&&!fpsActive()&&inMatch()&&tapDist<10&&tapMs<320){
+      /* double-tap tactile = recentrer ; sur PC, le double-clic bascule
+         la caméra souris (voir plus bas), il ne recentre plus */
       var now=performance.now();
       if(now-lastTapT<380){centerCamera();lastTapT=0;}
       else lastTapT=now;
@@ -7373,6 +7861,112 @@ function screenGroundPoint(clientX,clientY){
 renderer.domElement.addEventListener('wheel',function(e){
   camDist=clamp(camDist+e.deltaY*.02,9,42);
 },{passive:true});
+
+/* ================= Caméra souris (PC, pointer lock) =================
+   Double-clic sur le terrain : le curseur disparaît et bouger la
+   souris fait tourner la caméra autour du ver actif, comme dans un
+   jeu 3D classique (en vue FPS, elle dirige le regard / la visée).
+   Re-double-clic ou Échap : le curseur réapparaît et les boutons
+   (TIRER, armes…) redeviennent cliquables. Hors de ce mode, la
+   caméra libre au glisser reste exactement comme avant, et le
+   tactile n'est pas concerné (double-tap = recentrer, inchangé). */
+var mouseCamHintT=null;
+function mouseCamSupported(){
+  return !!(renderer.domElement.requestPointerLock&&document.exitPointerLock);
+}
+function setMouseHint(text,ms){
+  var el=$('mouseCamHint');if(!el||!mouseCamFine)return;
+  el.textContent=text;el.classList.add('show');
+  clearTimeout(mouseCamHintT);
+  if(ms)mouseCamHintT=setTimeout(function(){el.classList.remove('show');},ms);
+}
+function hideMouseHint(){
+  var el=$('mouseCamHint');if(el)el.classList.remove('show');
+  clearTimeout(mouseCamHintT);
+}
+function announceMouseCam(){
+  if(mouseCamLocked||!mouseCamFine||!mouseCamSupported())return;
+  setMouseHint('🖱️ PC : double-clic = caméra souris, le curseur disparaît et la souris tourne autour du ver',6500);
+}
+function mouseCamFail(){
+  setMouseHint('⏳ Le navigateur impose une petite pause après Échap : re-double-clique dans une seconde',3600);
+}
+function enterMouseCam(){
+  if(!mouseCamSupported()||mouseCamLocked||document.pointerLockElement)return;
+  if(!inMatch()||G.paused)return;
+  if(!$('settingsScreen').classList.contains('hidden'))return;
+  if(!$('endScreen').classList.contains('hidden'))return;
+  audio();focusGame();
+  var el=renderer.domElement,p=null,plain=false;
+  try{p=el.requestPointerLock({unadjustedMovement:true});}
+  catch(e){plain=true;}
+  if(plain){
+    try{p=el.requestPointerLock();}
+    catch(e){mouseCamFail();return;}
+  }
+  if(p&&p.catch)p.catch(function(){
+    if(mouseCamLocked||document.pointerLockElement)return;
+    var p2=null;
+    try{p2=el.requestPointerLock();}catch(e){}
+    if(p2&&p2.catch)p2.catch(mouseCamFail);
+  });
+}
+function exitMouseCam(){
+  if(document.pointerLockElement){
+    try{document.exitPointerLock();}catch(e){}
+  }
+}
+function toggleMouseCam(){
+  if(mouseCamLocked||document.pointerLockElement)exitMouseCam();
+  else enterMouseCam();
+}
+document.addEventListener('pointerlockchange',function(){
+  mouseCamLocked=document.pointerLockElement===renderer.domElement;
+  document.body.classList.toggle('mouseCamLocked',mouseCamLocked);
+  var btn=$('mouseCamBtn');
+  if(btn){
+    btn.classList.toggle('held',mouseCamLocked);
+    btn.textContent=mouseCamLocked?'🎥 Souris':'🖱️ Souris';
+  }
+  if(mouseCamLocked){
+    drag=null;camPointers={};pinchD=0;
+    camOffset.set(0,0,0); /* on orbite autour du ver, pas autour d'un point déplacé */
+    if(overview){overview=false;$('camBtn').textContent='◎ Vue';}
+    SFX.pop();
+    setMouseHint('🎥 Caméra souris : bouge la souris pour tourner autour du ver · molette = zoom · double-clic ou Échap = curseur et boutons',0);
+  }else{
+    mouseCamUnlockT=performance.now();
+    if(inMatch()&&!G.paused&&
+       $('settingsScreen').classList.contains('hidden')&&
+       $('endScreen').classList.contains('hidden'))
+      setMouseHint('🖱️ Curseur de retour : TIRER et les armes sont réutilisables · double-clic pour la caméra souris',3800);
+    else hideMouseHint();
+  }
+});
+document.addEventListener('pointerlockerror',mouseCamFail);
+renderer.domElement.addEventListener('dblclick',function(e){
+  if(e.pointerType==='touch')return;
+  if(e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();
+  toggleMouseCam();
+});
+document.addEventListener('mousemove',function(e){
+  if(!mouseCamLocked)return;
+  var dx=e.movementX||0,dy=e.movementY||0;
+  if(!dx&&!dy)return;
+  if(fpsActive()&&G.active&&isHumanTurn()){
+    G.active.yaw-=dx*.0032*SET.sens;
+    if(G.weapon!=='strike'&&G.weapon!=='lipstick')
+      G.active.pitch=clamp(G.active.pitch-dy*.085*SET.sens,-8,86);
+    updatePitchBar();
+  }else{
+    camYaw-=dx*.0034*SET.sens;
+    camPitch=clamp(camPitch+dy*.0027*SET.sens,.04,1.28);
+  }
+});
+$('mouseCamBtn').addEventListener('click',function(){
+  audio();$('mouseCamBtn').blur();toggleMouseCam();
+});
 
 /* ================= Réseau : pair-à-pair WebRTC =================
    Même solution pour le réseau local (même Wi-Fi) et à distance :
@@ -7613,7 +8207,8 @@ function netSendSnapshot(){
         w.alive?1:0,w.team,w.tumbleX,w.tumbleZ,
         Math.round(w.sq*100)/100,Math.round(w.bendX*100)/100,
         Math.round(w.bendZ*100)/100,w.corpseT,w.name,
-        w.splitHalf?1:0,w.bodyScaleY||1,w.ragdoll?1:0,w.helmetOff?1:0];
+        w.splitHalf?1:0,w.bodyScaleY||1,w.ragdoll?1:0,w.helmetOff?1:0,
+        profileCode(w.profile)];
     }),
     projs:projectiles.map(function(p){
       return {k:p.kind,x:p.pos.x,y:p.pos.y,z:p.pos.z,
@@ -7696,7 +8291,8 @@ function netApplySnapshot(snap){
   /* vers (création des moitiés de hache au passage) */
   while(worms.length<snap.worms.length){
     var nw=snap.worms[worms.length];
-    createWorm(nw[7],nw[14],nw[0],nw[2],nw[3]);
+    createWorm(nw[7],nw[14],nw[0],nw[2],nw[3],
+      nw[19]?profileFromCode(nw[19]):null);
   }
   snap.worms.forEach(function(sw,i){
     var w=worms[i];if(!w)return;
@@ -7712,7 +8308,8 @@ function netApplySnapshot(snap){
     w.corpseT=sw[13];w.name=sw[14];w.splitHalf=!!sw[15];
     w.bodyScaleY=sw[16];w.ragdoll=!!sw[17];w.helmetOff=!!sw[18];
     if(w.helmet)w.helmet.visible=!w.helmetOff;
-    if(w.label)w.label.position.y=w.splitHalf?2.95:3.35;
+    if(w.label)w.label.position.y=(w.splitHalf?2.95:3.35)+
+      ((w.profile&&w.profile.headY)||0);
     if(teamChanged){
       recolorWormTeam(w,oldTeam);
       if(!w.kissMark){
@@ -7847,7 +8444,7 @@ function netApplySnapshot(snap){
   if(prevTurn!==G.turnTeam&&G.state!=='over'&&G.active)
     speakLine(G.active,LINES.start,.45);
   if(G.state==='over'&&!NET.guestEndShown){
-    NET.guestEndShown=true;
+    NET.guestEndShown=true;exitMouseCam();
     var a=teamAlive(0).length,b=teamAlive(1).length;
     var title,text;
     if(a===0&&b===0){title='🤝 Match nul !';text='Il ne reste plus un seul ver debout.';}
@@ -8096,6 +8693,7 @@ $('btnAgain').addEventListener('click',function(){
   startMatch();
 });
 function goToMenu(){
+  exitMouseCam();hideMouseHint();
   if(G.mode==='net')netDisconnect('Retour au menu : connexion fermée. Tu peux relancer en solo ou à 2 sur le même écran.',true);
   G.paused=false;G.zoom=false;G.fps=false;G.strikeTarget=null;
   $('endScreen').classList.add('hidden');
@@ -8115,6 +8713,7 @@ function inMatch(){
 }
 function openPause(){
   if(!inMatch()||G.paused)return;
+  exitMouseCam(); /* jamais de curseur masqué sur un écran de boutons */
   if(isNetGuest()){netSend({type:'ev',ev:'pauseReq'});return;}
   G.paused=true;
   netQueueEvent({ev:'pause',on:true});
@@ -8148,6 +8747,7 @@ document.addEventListener('visibilitychange',function(){
   if(document.hidden)openPause();
 });
 function openSettings(){
+  exitMouseCam();
   audio();SFX.pop();
   $('settingsScreen').classList.remove('hidden');
 }
@@ -8591,6 +9191,16 @@ window.__W3D={
   weaponCrates:function(){return weaponCrates;},
   startMatch:startMatch,selectWeapon:selectWeapon,fire:fire,
   toggleFPS:toggleFPS,fpsActive:fpsActive,
+  mouseCam:function(){return {locked:mouseCamLocked,fine:mouseCamFine,
+    supported:mouseCamSupported()};},
+  toggleMouseCam:toggleMouseCam,
+  voiceNames:function(){return frVoices.map(function(v){
+    return v.name+' ('+v.lang+', score '+voiceScore(v)+')';});},
+  speechChunks:speechChunks,
+  profiles:function(){return worms.map(function(w){
+    var p=w.profile||{};
+    return {name:w.name,team:w.team,acc:p.acc,expr:p.expr,special:p.special,
+      size:Math.round(p.size*100)/100,bulk:Math.round(p.bulk*100)/100};});},
   splitWorm:splitWorm,kissTarget:kissTarget,fireLipstick:fireLipstick,
   fireGrapple:fireGrapple,sweepSegment:sweepSegment,
   resolveWormCollisions:resolveWormCollisions,moveWorm:moveWorm,

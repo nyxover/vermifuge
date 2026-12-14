@@ -19,26 +19,30 @@
   canvas{display:block;outline:none}
   .hidden{display:none!important}
   /* ---------- HUD haut ---------- */
-  #hud{position:fixed;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 0;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
-  .teamBox{background:var(--panel);border:1.5px solid var(--edge);border-radius:var(--radius);padding:6px 10px;min-width:122px;
-    backdrop-filter:blur(6px);box-shadow:var(--shadow);transition:border-color .25s,box-shadow .25s}
-  .teamBox .tname{font-weight:900;font-size:12.5px;letter-spacing:.06em;display:flex;justify-content:space-between;gap:8px;font-variant-numeric:tabular-nums}
-  .teamBox .bar{height:8px;background:rgba(0,0,0,.55);border-radius:99px;margin-top:5px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+  #hud{position:fixed;top:0;left:0;right:0;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 0;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:5}
+  /* pastilles d'équipes : 2 à 6 camps, repliées en lignes, jamais de défilement latéral */
+  #teamBar{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:min(97vw,920px)}
+  .teamBox{background:var(--panel);border:1.5px solid var(--edge);border-radius:12px;padding:4px 9px 5px;min-width:112px;
+    backdrop-filter:blur(6px);box-shadow:var(--shadow);transition:border-color .25s,box-shadow .25s,opacity .3s}
+  .teamBox .tname{font-weight:900;font-size:11.5px;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .teamBox .tname .twho{font-size:9.5px;font-weight:800;letter-spacing:.02em;color:var(--ink-dim)}
+  .teamBox .bar{height:6px;background:rgba(0,0,0,.55);border-radius:99px;margin-top:3px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
   .teamBox .fill{height:100%;border-radius:99px;transition:width .5s}
-  #teamR .fill{background:linear-gradient(90deg,#ff5a4e,#ffb03a)}
-  #teamB .fill{background:linear-gradient(90deg,#3a8bff,#37d6e0)}
   .teamBox.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(255,217,58,.35),var(--shadow)}
-  #midBox{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .teamBox.dead{opacity:.42}
+  .teamBox.dead .tname .tlabel{text-decoration:line-through}
+  #midBox{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;max-width:min(92vw,720px)}
   #turnLabel{background:var(--panel);border:1.5px solid var(--edge);border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px;
     max-width:100%;text-align:center;line-height:1.15;backdrop-filter:blur(6px);box-shadow:var(--shadow);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #windLabel{background:var(--panel-soft);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap;backdrop-filter:blur(4px)}
   #timer{font-variant-numeric:tabular-nums;font-weight:900}
   #timer.low{color:#ff6b5e}
-  #minimap{background:rgba(16,60,86,.78);border:1.5px solid var(--edge);border-radius:var(--radius);width:72px;height:72px;flex:none;box-shadow:var(--shadow)}
-  @media(max-width:560px){.teamBox{min-width:63px;padding:4px 6px}.teamBox .tname{font-size:9.5px;gap:3px;letter-spacing:0}
-    #minimap{width:46px;height:46px;border-radius:11px}#turnLabel{font-size:11px;padding:4px 8px}#windLabel{font-size:10.5px;padding:1px 8px}
-    #hud{gap:5px;padding-left:6px;padding-right:6px}}
+  #minimap{position:absolute;right:10px;top:calc(6px + env(safe-area-inset-top,0px));background:rgba(16,60,86,.78);border:1.5px solid var(--edge);border-radius:var(--radius);width:72px;height:72px;box-shadow:var(--shadow)}
+  @media(max-width:560px){.teamBox{min-width:96px;padding:3px 7px 4px}.teamBox .tname{font-size:10.5px;gap:5px;letter-spacing:0}
+    .teamBox .tname .twho{font-size:9px}
+    #minimap{width:46px;height:46px;border-radius:11px;right:6px}#turnLabel{font-size:11px;padding:4px 8px}#windLabel{font-size:10.5px;padding:1px 8px}
+    #hud{gap:4px;padding-left:6px;padding-right:6px}#teamBar{max-width:calc(100vw - 12px)}}
   /* ---------- bannière ---------- */
   #banner{position:fixed;top:22%;left:0;right:0;text-align:center;z-index:6;pointer-events:none;opacity:0;transition:opacity .25s}
   #banner .big{font-size:clamp(30px,7vw,56px);font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 22px rgba(0,0,0,.4);letter-spacing:.01em}
@@ -126,14 +130,14 @@
     .btn.small{min-width:44px;min-height:44px}
     #pitchLabel{min-width:46px;padding:6px 4px}
     #aimRow{gap:6px}
-    .teamBox{min-width:78px}
+    .teamBox{min-width:96px}
     #minimap{width:52px;height:52px}
   }
-  #topBtns{position:fixed;left:8px;top:calc(78px + env(safe-area-inset-top,0px));z-index:5;display:flex;flex-direction:row;gap:6px;align-items:center;opacity:.92;transition:opacity .2s}
+  #topBtns{position:fixed;left:8px;top:calc(var(--hud-h,96px) + 10px + env(safe-area-inset-top,0px));z-index:5;display:flex;flex-direction:row;gap:6px;align-items:center;opacity:.92;transition:opacity .2s}
   #topBtns:hover,#topBtns:focus-within,#topBtns:active{opacity:1}
   #topBtns .btn{padding:0 12px;min-height:42px;border-radius:999px;background:var(--panel-soft);font-size:12.5px}
   #fpsBtn.held{background:rgba(255,217,58,.9);color:#233}
-  @media(max-width:560px){#topBtns{top:calc(64px + env(safe-area-inset-top,0px));left:6px;gap:5px}#topBtns .btn{min-height:40px;padding:0 9px;font-size:12px}}
+  @media(max-width:560px){#topBtns{left:6px;gap:5px}#topBtns .btn{min-height:40px;padding:0 9px;font-size:12px}}
   /* ---------- barre d'élévation verticale (bord droit, pouce droit) ---------- */
   #pitchBar{position:fixed;right:8px;z-index:6;width:50px;
     bottom:calc(234px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -238,6 +242,36 @@
     font-variant-numeric:tabular-nums;line-height:1.1}
   .stepper .cfgVal small{display:block;font-size:10px;color:#bfe3b0;font-weight:700}
   .cfgNote{padding:0 12px 11px;font-size:12px;color:#cfe6c8;line-height:1.4}
+  /* ---------- joueurs : humains / IA ---------- */
+  .playersGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:560px;margin:0 auto}
+  .playerCard{display:flex;flex-direction:column;align-items:center;gap:7px;
+    background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2);
+    border-radius:16px;padding:10px 8px 11px;min-width:0}
+  .playerCard .cfgLab{font-size:15px;font-weight:900;line-height:1.2;text-align:center}
+  .playerCard .cfgLab small{display:block;font-size:11px;color:#bfe3b0;font-weight:700;margin-top:1px}
+  .playerCard .stepper button{width:46px;height:48px;font-size:22px}
+  .playerCard .stepper .cfgVal{min-width:44px;font-size:24px}
+  .playersGrid.off{opacity:.45}
+  #teamPreview{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px auto 2px;max-width:640px}
+  .teamChip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(255,255,255,.3);
+    background:rgba(0,0,0,.28);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;line-height:1.25}
+  .teamChip .dot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+  .teamChip small{font-weight:700;color:#cfe6c8}
+  #playersNote{font-size:12px;color:#cfe6c8;line-height:1.4;margin-top:7px}
+  #aiDiffBox{max-width:560px;margin:8px auto 0;text-align:left}
+  #aiDiffBox .rowLabel{text-align:center}
+  .aiDiffRow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .aiDiffRow:last-child{border-bottom:none}
+  .aiDiffRow .who{display:flex;align-items:center;gap:7px;font-weight:800;font-size:13.5px;min-width:0}
+  .aiDiffRow .who .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+  .aiDiffRow .seg .opt{min-height:40px;padding:5px 10px;font-size:12.5px}
+  @media(max-width:420px){.playersGrid{gap:7px}.playerCard{padding:9px 5px 10px}
+    .playerCard .cfgLab{font-size:13.5px}.playerCard .stepper button{width:42px;height:46px}
+    .playerCard .stepper .cfgVal{min-width:36px;font-size:21px}
+    .aiDiffRow{flex-wrap:wrap}.aiDiffRow .seg{margin-left:auto}}
+  @media(min-width:700px){.playerCard .cfgLab{font-size:16.5px}
+    .playerCard .stepper button{width:50px;height:52px}}
   @media(max-width:560px){.cfgGrid{grid-template-columns:1fr}.cfgRow .cfgLab{font-size:13.5px}}
   .keys b{background:rgba(255,255,255,.16);border-radius:5px;padding:1px 6px;color:#fff}
   /* ---------- pause & paramètres ---------- */
@@ -267,6 +301,10 @@
   .awardRow .aWho small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
   .awardRow.team0{background:linear-gradient(90deg,rgba(226,59,46,.88),rgba(226,59,46,.42))}
   .awardRow.team1{background:linear-gradient(90deg,rgba(46,125,226,.88),rgba(46,125,226,.42))}
+  .awardRow.team2{background:linear-gradient(90deg,rgba(47,168,79,.88),rgba(47,168,79,.42))}
+  .awardRow.team3{background:linear-gradient(90deg,rgba(201,150,0,.9),rgba(201,150,0,.45))}
+  .awardRow.team4{background:linear-gradient(90deg,rgba(139,70,199,.88),rgba(139,70,199,.42))}
+  .awardRow.team5{background:linear-gradient(90deg,rgba(240,115,0,.88),rgba(240,115,0,.42))}
   @media(max-width:460px){.awardRow .aTitle{font-size:13.5px}.awardRow .aWho{font-size:13px}}
   /* ---------- bulle de réplique des vers ---------- */
   #speech{position:fixed;left:50%;transform:translateX(-50%) translateY(8px);z-index:7;pointer-events:none;
@@ -280,7 +318,7 @@
     border:7px solid transparent;border-top-color:rgba(255,255,255,.96);border-bottom:none}
   /* ---------- fake DLSS 5 (easter egg) ---------- */
   #dlssBadge{position:fixed;left:8px;z-index:11;pointer-events:none;
-    top:calc(112px + env(safe-area-inset-top,0px));
+    top:calc(var(--hud-h,96px) + 56px + env(safe-area-inset-top,0px));
     background:linear-gradient(135deg,rgba(90,40,160,.92),rgba(30,10,70,.92));
     border:1.5px solid rgba(200,154,255,.75);border-radius:11px;padding:5px 10px;
     font-size:12px;font-weight:900;letter-spacing:.06em;color:#ecd9ff;
@@ -298,7 +336,7 @@
   @media(hover:hover) and (pointer:fine){#mouseCamBtn{display:flex}}
   #mouseCamBtn.held{background:rgba(255,217,58,.9);color:#233}
   #mouseCamHint{position:fixed;left:50%;transform:translateX(-50%) translateY(-6px);
-    top:calc(76px + env(safe-area-inset-top,0px));z-index:6;pointer-events:none;
+    top:calc(var(--hud-h,96px) + 8px + env(safe-area-inset-top,0px));z-index:6;pointer-events:none;
     max-width:min(92vw,660px);text-align:center;background:var(--panel-soft);
     border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 14px;
     font-size:12.5px;font-weight:800;color:#eaf6e2;line-height:1.35;
@@ -307,8 +345,7 @@
   #mouseCamHint.show{opacity:1;transform:translateX(-50%) translateY(0)}
   body.mouseCamLocked #mouseCamHint{border-color:rgba(255,217,58,.65);color:#fff3c4}
   body.mouseCamLocked #topBtns,body.mouseCamLocked #weapons{opacity:.38}
-  @media(min-width:1100px){#mouseCamHint{top:calc(124px + env(safe-area-inset-top,0px));
-    font-size:13.5px;padding:6px 16px}}
+  @media(min-width:1100px){#mouseCamHint{font-size:13.5px;padding:6px 16px}}
   @media(hover:none),(pointer:coarse){#mouseCamHint{display:none}}
   #err{position:fixed;left:8px;right:8px;bottom:8px;z-index:50;background:#7a1610;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;display:none;white-space:pre-wrap}
   /* ================================================================
@@ -369,18 +406,20 @@
     #settingsScreen .card{width:min(100%,640px)}
     #endScreen .card{width:min(100%,700px)}
     /* HUD haut */
-    #hud{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 0;gap:14px}
+    #hud{padding:calc(14px + env(safe-area-inset-top,0px)) 18px 0;gap:7px}
     #hudBrand{display:block}
-    .teamBox{min-width:196px;padding:10px 15px;border-radius:17px}
-    .teamBox .tname{font-size:15px}
-    .teamBox .bar{height:11px;margin-top:7px}
+    #teamBar{gap:7px}
+    .teamBox{min-width:158px;padding:7px 13px 8px;border-radius:15px}
+    .teamBox .tname{font-size:13.5px}
+    .teamBox .tname .twho{font-size:11px}
+    .teamBox .bar{height:8px;margin-top:5px}
     #midBox{gap:5px}
     #turnLabel{font-size:18px;padding:8px 22px}
     #windLabel{font-size:14px;padding:3px 14px}
-    #minimap{width:104px;height:104px;border-radius:17px}
-    #topBtns{left:18px;top:calc(134px + env(safe-area-inset-top,0px));gap:8px}
+    #minimap{width:104px;height:104px;border-radius:17px;right:18px;top:calc(14px + env(safe-area-inset-top,0px))}
+    #topBtns{left:18px;gap:8px}
     #topBtns .btn{min-height:46px;padding:0 16px;font-size:14px}
-    #dlssBadge{left:18px;top:calc(192px + env(safe-area-inset-top,0px));font-size:13px;padding:7px 12px}
+    #dlssBadge{left:18px;font-size:13px;padding:7px 12px}
     #banner .big{font-size:clamp(48px,5.5vw,78px)}
     #banner .sub{font-size:clamp(17px,2vw,23px)}
     #speech{bottom:calc(158px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
@@ -418,13 +457,13 @@
   @media(min-width:1680px){
     .card{width:min(100%,880px)}
     #hud{padding-left:26px;padding-right:26px}
-    .teamBox{min-width:238px;padding:12px 18px}
-    .teamBox .tname{font-size:17px}
+    .teamBox{min-width:184px;padding:9px 16px 10px}
+    .teamBox .tname{font-size:15.5px}
     #turnLabel{font-size:21px;padding:10px 28px}
     #windLabel{font-size:15.5px}
-    #minimap{width:128px;height:128px}
-    #topBtns{left:26px;top:calc(162px + env(safe-area-inset-top,0px))}
-    #dlssBadge{left:26px;top:calc(222px + env(safe-area-inset-top,0px))}
+    #minimap{width:128px;height:128px;right:26px}
+    #topBtns{left:26px}
+    #dlssBadge{left:26px}
     #controls{padding-left:26px;padding-right:26px}
     #stick{width:134px;height:134px}
     #stickKnob{width:58px;height:58px;margin:-29px 0 0 -29px}
@@ -478,13 +517,12 @@
 <div id="vignette"></div>
 
 <div id="hud" class="hidden">
-  <div class="teamBox" id="teamR"><div class="tname"><span style="color:#ff8a7a">● ROUGES</span><span id="hpR">300</span></div><div class="bar"><div class="fill" id="fillR" style="width:100%"></div></div></div>
   <div id="midBox">
     <div id="hudBrand">VERMIFUGE</div>
     <div id="turnLabel">À toi de jouer</div>
     <div id="windLabel">Vent calme · <span id="timer">45</span>s</div>
   </div>
-  <div class="teamBox" id="teamB"><div class="tname"><span style="color:#8ac6ff">● BLEUS</span><span id="hpB">300</span></div><div class="bar"><div class="fill" id="fillB" style="width:100%"></div></div></div>
+  <div id="teamBar"></div>
   <canvas id="minimap" width="152" height="152"></canvas>
 </div>
 
@@ -538,12 +576,25 @@
 <div class="screen" id="menu">
   <div class="card">
     <h1>VERMIFUGE</h1>
-    <p>Deux équipes de vers, une île qui vole en éclats, et un bazooka. 🗺️ Chaque partie génère une nouvelle île procédurale. Les largages parachutés pleuvent plus fort : Grenade Sainte, Super Mouton, minigun, flash-ball qui rameute 10 CRS, hache qui coupe un ver en deux, et même « Appelle ta mère »… Attention, des mines — vraies et factices — sont déjà semées sur l'île, et la mort subite guette les parties trop longues&nbsp;!</p>
+    <p>Jusqu'à six équipes de vers, humaines et artificielles mélangées, une île qui vole en éclats, et un bazooka. 🗺️ Chaque partie génère une nouvelle île procédurale. Les largages parachutés pleuvent plus fort : Grenade Sainte, Super Mouton, minigun, flash-ball qui rameute 10 CRS, hache qui coupe un ver en deux, et même « Appelle ta mère »… Attention, des mines — vraies et factices — sont déjà semées sur l'île, et la mort subite guette les parties trop longues&nbsp;!</p>
+    <div class="rowLabel">Joueurs</div>
+    <div class="playersGrid" id="playersGrid">
+      <div class="playerCard"><div class="cfgLab">👤 Humains<small>même écran, à tour de rôle</small></div>
+        <div class="stepper"><button type="button" data-players="humans" data-delta="-1" aria-label="Moins de joueurs humains">−</button>
+        <div class="cfgVal" id="playersVal-humans">1</div>
+        <button type="button" data-players="humans" data-delta="1" aria-label="Plus de joueurs humains">+</button></div></div>
+      <div class="playerCard"><div class="cfgLab">🤖 Joueurs IA<small>équipes artificielles</small></div>
+        <div class="stepper"><button type="button" data-players="ais" data-delta="-1" aria-label="Moins de joueurs IA">−</button>
+        <div class="cfgVal" id="playersVal-ais">1</div>
+        <button type="button" data-players="ais" data-delta="1" aria-label="Plus de joueurs IA">+</button></div></div>
+    </div>
+    <div id="teamPreview" aria-live="polite"></div>
+    <div id="playersNote"></div>
+    <div id="aiDiffBox"></div>
     <div class="rowLabel">Mode de jeu</div>
     <div class="optRow" id="modeRow">
-      <button class="opt sel" data-mode="solo">🤖 Solo</button>
-      <button class="opt" data-mode="duo">👥 2 joueurs</button>
-      <button class="opt" data-mode="net">🌐 En ligne</button>
+      <button class="opt sel" data-mode="local">🏠 Même écran</button>
+      <button class="opt" data-mode="net">🌐 En ligne (1 contre 1)</button>
     </div>
     <div id="netPanel" class="hidden">
       <div class="netHelp">🧪 Expérimental — deux appareils, même Wi-Fi ou à distance :
@@ -565,12 +616,6 @@
         <button class="opt" id="netGoBtn">✔ Valider le code collé</button>
       </div>
       <div id="netStatus"></div>
-    </div>
-    <div class="rowLabel" id="diffLabel">Difficulté de l'IA</div>
-    <div class="optRow" id="diffRow">
-      <button class="opt" data-diff="0">Facile</button>
-      <button class="opt sel" data-diff="1">Normal</button>
-      <button class="opt" data-diff="2">Costaud</button>
     </div>
     <details id="cfgBox">
       <summary><span>⚙️ Config partie</span><span class="cfgSum" id="cfgSummary"></span></summary>
@@ -610,12 +655,13 @@
       🐑 Super Mouton : le <b>stick</b> pilote en vol (◀ ▶ virer, ▲ ▼ monter / descendre), <b>TIRER</b> pour exploser · 🐏 Kamikaze : stick pour courir, sauter, <b>TIRER</b><br>
       🔥 Jetpack (sous la barre d'élévation) : maintiens le bouton (ou <b>Espace</b>/<b>J</b>) pour voler, carburant limité par tour, sans consommer ton attaque<br>
       🪝 <b>Grappin</b> : arme du menu, accroche un ver, un baril ou une caisse et tire-le vers toi — ça consomme ton attaque<br>
-      🌐 <b>En ligne</b> : deux appareils, même Wi-Fi ou à distance, échange de codes d'invitation<br>
+      👥 <b>Joueurs</b> : 1 à 4 humains sur le même écran et 0 à 4 IA (6 équipes max), chacune sa couleur, ses vers et, pour les IA, sa difficulté. Les tours tournent entre toutes les équipes, la dernière debout gagne<br>
+      🌐 <b>En ligne</b> : 1 contre 1, deux appareils, même Wi-Fi ou à distance, échange de codes d'invitation<br>
       🪂 Ramasse les largages d'armes · menu des armes repliable (bouton ou <b>M</b>) · en fin de partie, l'eau monte&nbsp;!<br>
       🔥 <b>Minigun</b> : rafale de 24 balles, ça arrose · 📞 <b>Appelle ta mère</b> (largage) : vise un ver ennemi, sors le téléphone en pleurant, et maman vient lui mettre une claque du revers de la main, vitesse ×10, direction la sortie de la carte&nbsp;!<br>
       🧨💥 <b>Dynamite ou mine posée</b> : tu gardes le contrôle <b>3 secondes pour fuir</b> (stick, saut et jetpack) avant la fin de ton tour<br>
       👮 <b>Flash-ball</b> : 1 PV de dégâts à l'impact… mais <b>10 CRS</b> débarquent et matraquent la cible en groupe, <b>3 volées de 22 PV</b><br>
-      ☠️ <b>Mort subite</b> : si la partie dure trop longtemps <b>ou</b> qu'une équipe a perdu <b>85 % de ses PV</b>, un événement catastrophique aléatoire frappe l'île (tsunami, météorites, foudre ou séisme), puis l'eau monte et les catastrophes reviennent<br>
+      ☠️ <b>Mort subite</b> : si la partie dure trop longtemps <b>ou</b> qu'il ne reste que deux équipes et que l'une a perdu <b>85 % de ses PV</b>, un événement catastrophique aléatoire frappe l'île (tsunami, météorites, foudre ou séisme), puis l'eau monte et les catastrophes reviennent<br>
       💥 Des <b>mines</b> sont déjà sur l'île, et certaines sont <b>factices</b> : impossible de les distinguer avant le « clic »…<br>
       🎥 <b>Caméra libre</b> : glisse pour orbiter où tu veux, elle reste là — tourner ton ver ne la fait plus pivoter. Deux doigts (ou clic droit / Maj+glisser) pour déplacer le point de vue, pincement / molette pour zoomer, <b>⌖ Ver</b> ou double-tap tactile pour recentrer derrière ton ver, <b>◎ Vue</b> vue d'ensemble. 🖱️ <b>Sur PC : double-clic</b> = caméra souris (curseur masqué, la souris tourne autour du ver comme dans un jeu 3D), re-double-clic ou <b>Échap</b> pour retrouver le curseur et les boutons (TIRER, armes…)<br>
       🪱 <b>Vers polymorphes</b> : dans chaque équipe, taille, corpulence, accessoire (lunettes, moustache, bandana, bonnet…) et expression différents pour chaque ver, tirés à chaque partie — et un <b>ahuri</b> par équipe, gros yeux globuleux et énorme museau brillant, qui regarde de travers<br>
@@ -633,7 +679,7 @@
     <p id="endText"></p>
     <div id="awards"></div>
     <button class="bigBtn" id="btnAgain">↻ &nbsp;REVANCHE</button>
-    <button class="opt" id="btnMenu" style="margin-top:10px;width:100%">Changer de mode</button>
+    <button class="opt" id="btnMenu" style="margin-top:10px;width:100%">Changer les joueurs / le mode</button>
   </div>
 </div>
 
@@ -744,17 +790,36 @@ function angLerp(a,b,t){var d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU
 /* ================= Paramètres ================= */
 var IS_TOUCH=(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||window.innerWidth<820;
 var SET={volume:.85,voices:true,dlss:false,quality:(IS_TOUCH||window.innerWidth<900)?'med':'high',sens:1,turnTime:45,wind:true,traj:true,shake:true};
-/* config de partie (menu) : vers par équipe, largages, mines semées sur l'île.
-   En ligne, l'hôte envoie sa config à l'invité au départ. */
-var CFG={worms:4,drops:2,dropEvery:2,mines:6,fakeMines:4};
-var CFG_RANGE={worms:[2,8],drops:[0,5],dropEvery:[1,5],mines:[0,24],fakeMines:[0,24]};
+/* config de partie (menu) : joueurs humains et IA, vers par équipe,
+   largages, mines semées sur l'île. En ligne, l'hôte envoie sa config
+   à l'invité au départ (la partie en ligne reste du 1 contre 1). */
+var MAX_TEAMS=6;
+var CFG={humans:1,ais:1,aiDiffs:[1,1,1,1],
+  worms:4,drops:2,dropEvery:2,mines:6,fakeMines:4};
+var CFG_RANGE={humans:[1,4],ais:[0,4],worms:[2,8],drops:[0,5],
+  dropEvery:[1,5],mines:[0,24],fakeMines:[0,24]};
+function clampPlayers(){
+  CFG.humans=clamp(Math.round(CFG.humans)||1,1,4);
+  CFG.ais=clamp(Math.round(CFG.ais)||0,0,4);
+  if(CFG.humans+CFG.ais>MAX_TEAMS)CFG.ais=MAX_TEAMS-CFG.humans;
+  if(CFG.humans+CFG.ais<2)CFG.ais=2-CFG.humans;
+  if(!Array.isArray(CFG.aiDiffs))CFG.aiDiffs=[1,1,1,1];
+  for(var i=0;i<4;i++){
+    var d=CFG.aiDiffs[i];
+    CFG.aiDiffs[i]=(typeof d==='number'&&isFinite(d))?
+      clamp(Math.round(d),0,2):1;
+  }
+}
 function applyCfg(c){
   if(!c)return;
   for(var k in CFG_RANGE){
     if(typeof c[k]==='number'&&isFinite(c[k]))
       CFG[k]=clamp(Math.round(c[k]),CFG_RANGE[k][0],CFG_RANGE[k][1]);
   }
+  if(Array.isArray(c.aiDiffs))CFG.aiDiffs=c.aiDiffs.slice(0,4);
+  clampPlayers();
   if(typeof updateCfgUI==='function')updateCfgUI();
+  if(typeof updatePlayersUI==='function')updatePlayersUI();
 }
 
 /* ================= Audio =================
@@ -981,13 +1046,66 @@ var DROP_LABEL={holy:'Grenade Sainte',sheep:'Super Mouton',banana:'Banane boomer
   uzi:'Uzi',grenade:'Grenades',bass:'Solo de basse',agents:'Appel d\'agents',axe:'Hache',lipstick:'Rouge à lèvres',grapple:'Grappin',
   minigun:'Minigun',mother:'Appelle ta mère',flashball:'Flash-ball CRS'};
 function weaponDef(id){return WEAPONS.filter(function(w){return w.id===id;})[0];}
-function makeAmmo(){
+function makeAmmo(n){
   function one(){return {grenade:6,dynamite:2,uzi:4,minigun:2,flashball:1,cluster:3,mine:3,strike:1,holy:0,sheep:0,banana:0,gravray:0,kamikaze:0,shoes:0,bass:0,agents:0,mother:0,axe:0,lipstick:0,grapple:2};}
-  return [one(),one()];
+  var out=[];for(var i=0;i<(n||2);i++)out.push(one());
+  return out;
 }
 var NAMES=[['Rambo','Sergent','Bazooka','Général','Commando','Sniper','Caporal','Baroudeur'],
-           ['Capitaine','Soldat','Amiral','Colonel','Lieutenant','Matelot','Brigadier','Moussaillon']];
-var TEAMCOL=[0xe23b2e,0x2e7de2], TEAMCSS=['#ff5a4e','#4aa3ff'], TEAMNAME=['Rouges','Bleus'];
+           ['Capitaine','Soldat','Amiral','Colonel','Lieutenant','Matelot','Brigadier','Moussaillon'],
+           ['Robin','Fougère','Mousse','Basilic','Kiwi','Lierre','Sauge','Pesto'],
+           ['Soleil','Citron','Banane','Miel','Pollen','Canari','Maïs','Safran'],
+           ['Prune','Lavande','Raisin','Myosotis','Améthyste','Figue','Lilas','Bruyère'],
+           ['Carotte','Citrouille','Abricot','Mangue','Papaye','Kaki','Potiron','Clémentine']];
+var TEAMCOL=[0xe23b2e,0x2e7de2,0x2fa84f,0xe0a800,0x8b46c7,0xf07300],
+    TEAMCSS=['#ff5a4e','#4aa3ff','#4ade80','#ffd93a','#c084fc','#ff9a3a'],
+    TEAMNAME=['Rouges','Bleus','Verts','Jaunes','Violets','Oranges'];
+var DIFFNAME=['Facile','Normal','Costaud'];
+/* ================= Équipes =================
+   Un joueur = une équipe. En local, humains et IA sont entrelacés dans
+   l'ordre des tours (J1, IA 1, J2, IA 2…) pour que tout le monde joue
+   à tour de rôle sans attendre un bloc entier d'IA. En ligne, la partie
+   reste du 1 contre 1 : hôte (Rouges) contre invité (Bleus). */
+function buildTeams(){
+  if(typeof G!=='undefined'&&G&&G.mode==='net')
+    return [{kind:'human',num:1,label:'Hôte'},
+            {kind:'human',num:2,label:'Invité'}];
+  clampPlayers();
+  var teams=[],h=0,a=0;
+  while(h<CFG.humans||a<CFG.ais){
+    if(h<CFG.humans){h++;teams.push({kind:'human',num:h,label:'J'+h});}
+    if(a<CFG.ais){a++;teams.push({kind:'ai',num:a,label:'IA '+a,
+      diff:CFG.aiDiffs[a-1]});}
+  }
+  return teams;
+}
+function teamCount(){
+  return (typeof G!=='undefined'&&G&&G.teams&&G.teams.length)?
+    G.teams.length:2;
+}
+function teamInfo(t){
+  return (typeof G!=='undefined'&&G&&G.teams)?G.teams[t]:null;
+}
+function isAITeam(t){
+  var info=teamInfo(t);
+  return !!info&&info.kind==='ai'&&G.mode!=='net';
+}
+function aiDiffOf(t){
+  var info=teamInfo(t===undefined?G.turnTeam:t);
+  return info&&typeof info.diff==='number'?clamp(info.diff,0,2):1;
+}
+function teamWho(t){
+  var info=teamInfo(t);
+  if(!info)return '';
+  if(G.mode==='net')return info.label;
+  return info.kind==='ai'?
+    'IA '+info.num+' · '+DIFFNAME[aiDiffOf(t)]:'J'+info.num;
+}
+/* plafond de perf : 36 vers max sur l'île, donc moins de vers par
+   équipe quand on joue à beaucoup d'équipes */
+function wormsPerTeam(n){
+  return Math.min(CFG.worms,Math.max(2,Math.floor(36/(n||teamCount()))));
+}
 /* ================= Stats, palmarès & répliques =================
    Chaque ver accumule ses exploits (et ses hontes) pendant la partie :
    dégâts, précision, dégâts à sa propre équipe, temps passé à l'extrême
@@ -1124,7 +1242,7 @@ function renderAwards(rows){
   h.appendChild(small);el.appendChild(h);
   rows.slice(0,10).forEach(function(r){
     if(!r||typeof r!=='object')return;
-    var team=(r.team===1)?1:0;
+    var team=clamp(Math.round(r.team)||0,0,TEAMNAME.length-1);
     function txt(v,max){return String(v===undefined||v===null?'':v).slice(0,max);}
     var row=document.createElement('div');
     row.className='awardRow team'+team;
@@ -1244,7 +1362,7 @@ function showSpeech(w,text){
   el.textContent='';
   var who=document.createElement('span');
   who.className='who';
-  who.style.color=(w.team===0?'#d63a2c':'#2e7de2');
+  who.style.color=TEAMCSS[w.team]||'#d63a2c';
   who.textContent=String(w.name||'').slice(0,40)+' :';
   el.appendChild(who);
   el.appendChild(document.createTextNode(' « '+text+' »'));
@@ -3446,26 +3564,38 @@ function makeWormMesh(team,idx,prof){
 function spawnWorms(){
   worms.forEach(function(w){scene.remove(w.mesh);});
   worms=[];
-  var perTeam=CFG.worms;
+  var nTeams=teamCount(),perTeam=wormsPerTeam();
   /* placement déterministe depuis la graine d'île : en ligne, les deux
-     appareils génèrent exactement la même partie */
+     appareils génèrent exactement la même partie. Chaque équipe reçoit
+     un secteur de l'île (2 équipes = gauche/droite comme avant,
+     6 équipes = six quartiers autour du centre). */
   var srng=mulberry32((mapSeed^0x51ab3)>>>0);
   function srand2(a,b){return a+srng()*(b-a);}
-  var spots=[[],[]];
+  function sectorAngle(team){return Math.PI-team*(TAU/nTeams);}
+  var spots=[],t;
+  for(t=0;t<nTeams;t++)spots.push([]);
+  function allPlaced(){
+    for(var i=0;i<nTeams;i++)if(spots[i].length<perTeam)return false;
+    return true;
+  }
   var tries=0;
-  while((spots[0].length<perTeam||spots[1].length<perTeam)&&tries<6000){
+  while(!allPlaced()&&tries<14000){
     tries++;
-    var side=tries%2;
-    if(spots[side].length>=perTeam)side=1-side;
+    var side=tries%nTeams,guard=0;
+    while(spots[side].length>=perTeam&&guard<nTeams){
+      side=(side+1)%nTeams;guard++;
+    }
     if(spots[side].length>=perTeam)continue;
     /* espacement qui se relâche si l'île est petite ou les équipes grandes */
-    var minD2=tries<1400?110:(tries<3000?72:(tries<4500?44:26));
-    var x=(side===0?-1:1)*srand2(11,44),z=srand2(-42,42),h=getH(x,z);
+    var minD2=tries<2200?110:(tries<5200?72:(tries<9000?44:24));
+    var ang=sectorAngle(side)+srand2(-1,1)*(TAU/nTeams)*.42;
+    var rad=srand2(12,43);
+    var x=Math.cos(ang)*rad,z=Math.sin(ang)*rad,h=getH(x,z);
     if(h<WATER_Y+1.6)continue;
     var ok=true;
-    spots[0].concat(spots[1]).forEach(function(sp){
+    spots.forEach(function(list){list.forEach(function(sp){
       var dx=sp.x-x,dz=sp.z-z;if(dx*dx+dz*dz<minD2)ok=false;
-    });
+    });});
     props.forEach(function(pr){
       if(!pr.alive)return;
       var dx=pr.x-x,dz=pr.z-z,need=(pr.r||1.4)+2.1;
@@ -3474,7 +3604,8 @@ function spawnWorms(){
     if(!ok)continue;
     spots[side].push({x:x,z:z});
   }
-  /* repli : emplacements en grille, recalés sur la terre ferme la plus proche */
+  /* repli : emplacements en grille tournés dans le secteur de l'équipe,
+     recalés sur la terre ferme la plus proche */
   var fallback=[[24,-32],[35,-18],[19,-6],[38,5],[24,17],[35,29],[16,35],[42,-35]];
   function landNear(x,z){
     if(getH(x,z)>WATER_Y+1.2)return {x:x,z:z};
@@ -3486,16 +3617,22 @@ function spawnWorms(){
     return {x:x,z:z};
   }
   /* polymorphisme : profils tirés de la graine d'île, identiques
-     chez l'hôte et l'invité, sans doublon dans chaque équipe */
-  var teamProfiles=[makeTeamProfiles(srng,perTeam),makeTeamProfiles(srng,perTeam)];
-  for(var team=0;team<2;team++)for(var i=0;i<perTeam;i++){
+     chez l'hôte et l'invité, sans doublon dans chaque équipe,
+     un ahuri par équipe */
+  var teamProfiles=[];
+  for(t=0;t<nTeams;t++)teamProfiles.push(makeTeamProfiles(srng,perTeam));
+  for(var team=0;team<nTeams;team++)for(var i=0;i<perTeam;i++){
     var fb=fallback[i%fallback.length];
-    var s=spots[team][i]||landNear((team?1:-1)*fb[0],fb[1]);
+    var ca=sectorAngle(team),fbR=Math.hypot(fb[0],fb[1]);
+    var fbA=ca+Math.atan2(fb[1],fb[0])*.35;
+    var s=spots[team][i]||
+      landNear(Math.cos(fbA)*fbR,Math.sin(fbA)*fbR);
+    var yaw=Math.atan2(-s.x,-s.z); /* face au centre de l'île */
     var parts=makeWormMesh(team,i+team*2,teamProfiles[team][i]);
     var w={
       team:team,name:NAMES[team][i%NAMES[team].length],hp:100,alive:true,
       pos:new THREE.Vector3(s.x,getH(s.x,s.z),s.z),
-      vel:new THREE.Vector3(),yaw:team===0?Math.PI/2:-Math.PI/2,
+      vel:new THREE.Vector3(),yaw:yaw,
       pitch:45,grounded:true,mesh:parts.group,aim:parts.aim,weapons:parts.weapons,
       arms:parts.arms,helmet:parts.helmet,helmetOff:false,label:null,
       bodyGroup:parts.bodyGroup,head:parts.head,eyeGroups:parts.eyeGroups,
@@ -3508,7 +3645,7 @@ function spawnWorms(){
       /* déformation élastique (squash & stretch, ressorts) */
       sq:0,sqV:0,bendX:0,bendZ:0,bendXV:0,bendZV:0,
       phase:srand2(0,TAU),movePhase:srand2(0,TAU),hurtT:0,mouthAmt:0,
-      blinkT:srand2(1,4),blink:0,prevX:s.x,prevZ:s.z,prevYaw:team===0?Math.PI/2:-Math.PI/2,
+      blinkT:srand2(1,4),blink:0,prevX:s.x,prevZ:s.z,prevYaw:yaw,
       bumpT:0,splitHalf:false,bodyScaleY:1,
       stats:newStats(),voicePitch:rand(1.3,1.6),talkT:0,
       lastHitBy:null,lastHitAt:0,heldId:null,tearT:0,sobT:0,baaT:0
@@ -3797,18 +3934,18 @@ laser.frustumCulled=false;laser.visible=false;scene.add(laser);
 /* ================= État du jeu ================= */
 var G={
   state:'menu', /* menu | aim | ai | retreat | catastrophe | flight | settle | over */
-  mode:'solo',diff:1,paused:false,zoom:false,
-  turnTeam:0,turnIdx:[0,0],active:null,
+  mode:'local',paused:false,zoom:false,
+  teams:buildTeams(),turnTeam:0,active:null,
   timer:45,wind:0,weapon:'bazooka',
-  ammo:makeAmmo(),
+  ammo:makeAmmo(2),
   charging:false,power:0,shotsLeft:1,
   settleT:0,turnCount:0,aiPlan:null,aiT:0,controlled:null,fuel:100,
   /* fuite après dynamite/mine : 3 s de contrôle pour s'éloigner */
   retreatT:0,retreatFrom:null,retreatKind:null,
   /* mort subite : PV initiaux par équipe, déclenchement et récidives */
-  initialHP:[400,400],suddenDeath:false,suddenNextTurn:0,catastropheT:0,lastCatastrophe:'',
+  initialHP:[],suddenDeath:false,suddenNextTurn:0,catastropheT:0,lastCatastrophe:'',
   dropPendingT:0,dropQueue:0,dropAnnounced:false,nextDropIn:1,superDropped:false,jetSndT:0,
-  fps:false,strikeTarget:null,lastWorm:[null,null],propBaseCount:0
+  fps:false,strikeTarget:null,lastWorm:[],propBaseCount:0
 };
 /* jeu en ligne / réseau local : pair-à-pair WebRTC, l'hôte simule,
    l'invité envoie ses contrôles et reçoit l'état (voir section Réseau) */
@@ -3860,11 +3997,18 @@ var trajDots=null;
 
 function teamAlive(t){return worms.filter(function(w){return w.team===t&&w.alive;});}
 function teamHP(t){return teamAlive(t).reduce(function(s,w){return s+Math.max(0,w.hp);},0);}
-function isHumanTurn(){
-  if(G.mode==='duo')return true;
-  if(G.mode==='net')return G.turnTeam===NET.team;
-  return G.turnTeam===0;
+function aliveTeams(){
+  var out=[];
+  for(var t=0;t<teamCount();t++)if(teamAlive(t).length>0)out.push(t);
+  return out;
 }
+/* tour contrôlable depuis cet appareil (humain local, ou soi-même en ligne) */
+function isHumanTurn(){
+  if(G.mode==='net')return G.turnTeam===NET.team;
+  var info=teamInfo(G.turnTeam);
+  return !!info&&info.kind==='human';
+}
+function isAITurn(){return isAITeam(G.turnTeam);}
 function banner(big,sub,color){
   if(isNetHost()&&!NET.applying)
     netQueueEvent({ev:'banner',big:big,sub:sub||'',color:color||'#fff'});
@@ -3874,12 +4018,53 @@ function banner(big,sub,color){
   clearTimeout(banner._t);
   banner._t=setTimeout(function(){$('banner').style.opacity='0';},2100);
 }
+var teamChips=[];
+function buildTeamHUD(){
+  var bar=$('teamBar');if(!bar)return;
+  bar.textContent='';teamChips=[];
+  G.teams.forEach(function(info,t){
+    var box=document.createElement('div');box.className='teamBox';
+    var name=document.createElement('div');name.className='tname';
+    var label=document.createElement('span');label.className='tlabel';
+    label.style.color=TEAMCSS[t];
+    label.textContent='● '+TEAMNAME[t].toUpperCase()+' ';
+    var who=document.createElement('span');who.className='twho';
+    who.textContent=teamWho(t);
+    label.appendChild(who);
+    var hp=document.createElement('span');hp.textContent='0';
+    name.appendChild(label);name.appendChild(hp);
+    var barEl=document.createElement('div');barEl.className='bar';
+    var fill=document.createElement('div');fill.className='fill';
+    fill.style.width='100%';fill.style.background=TEAMCSS[t];
+    barEl.appendChild(fill);
+    box.appendChild(name);box.appendChild(barEl);
+    bar.appendChild(box);
+    teamChips.push({box:box,hp:hp,fill:fill});
+  });
+  syncHudHeight();
+}
+/* les boutons du haut se placent sous le HUD, quelle que soit sa
+   hauteur (nombre d'équipes, taille d'écran) */
+function syncHudHeight(){
+  var hud=$('hud');
+  if(!hud||hud.classList.contains('hidden'))return;
+  var h=hud.offsetHeight;
+  if(h>0)document.documentElement.style.setProperty('--hud-h',h+'px');
+}
+window.addEventListener('resize',syncHudHeight);
 function updateHUD(){
-  $('hpR').textContent=Math.ceil(teamHP(0));$('hpB').textContent=Math.ceil(teamHP(1));
-  $('fillR').style.width=clamp(teamHP(0)/CFG.worms,0,100)+'%';
-  $('fillB').style.width=clamp(teamHP(1)/CFG.worms,0,100)+'%';
-  $('teamR').classList.toggle('active',G.turnTeam===0&&G.state!=='menu');
-  $('teamB').classList.toggle('active',G.turnTeam===1&&G.state!=='menu');
+  if(teamChips.length!==teamCount())buildTeamHUD();
+  var perTeam=wormsPerTeam();
+  teamChips.forEach(function(chip,t){
+    var hp=teamHP(t);
+    chip.hp.textContent=Math.ceil(hp);
+    chip.fill.style.width=clamp(hp/perTeam,0,100)+'%';
+    chip.box.classList.toggle('active',
+      G.turnTeam===t&&G.state!=='menu'&&G.state!=='over');
+    chip.box.classList.toggle('dead',
+      G.state!=='menu'&&teamAlive(t).length===0);
+  });
+  syncHudHeight();
   var wtxt=Math.abs(G.wind)<.6?'Vent calme':
     ('Vent '+(G.wind>0?'→':'←')+' '+'●'.repeat(Math.min(5,Math.ceil(Math.abs(G.wind)/2))));
   if(G.suddenDeath)wtxt+=' · ☠️ Mort subite';
@@ -3887,9 +4072,10 @@ function updateHUD(){
   $('windLabel').innerHTML=wtxt+' · <span id="timer">'+Math.max(0,Math.ceil(shownTimer))+'</span>s';
   var t=$('timer');if(t)t.className=shownTimer<=10?'low':'';
   if(G.active&&G.state!=='menu'&&G.state!=='over'){
-    var who=G.mode==='solo'?(G.turnTeam===0?'À toi, ':'IA : '):
-      (G.mode==='net'?(G.turnTeam===NET.team?'À toi, ':'Adversaire : '):
-      ('J'+(G.turnTeam+1)+' : '));
+    var info=teamInfo(G.turnTeam);
+    var who=G.mode==='net'?(G.turnTeam===NET.team?'À toi, ':'Adversaire : '):
+      (info&&info.kind==='ai'?('🤖 IA '+info.num+' : '):
+      (CFG.humans>1&&info?('J'+info.num+' : '):'À toi, '));
     $('turnLabel').textContent=G.state==='retreat'?
       ('🏃 Fuis, '+G.active.name+' ! '+Math.max(0,G.retreatT).toFixed(1)+' s'):
       (G.state==='catastrophe'?'☠️ Mort subite !':
@@ -3963,9 +4149,7 @@ $('wepToggle').addEventListener('click',function(){
 applyWepCollapse();
 function controlledHuman(){
   if(!G.controlled)return false;
-  if(G.mode==='duo')return G.controlled.owner.team===G.turnTeam;
-  if(G.mode==='net')return G.controlled.owner.team===NET.team;
-  return G.controlled.owner.team===0;
+  return G.controlled.owner.team===G.turnTeam&&isHumanTurn();
 }
 /* entrée de pilotage du mouton : locale, ou distante si l'hôte simule
    le tour de l'invité ; null = pilotage IA */
@@ -3987,7 +4171,8 @@ function controlledInput(){
   return null;
 }
 function ammoOf(id){var wp=weaponDef(id);
-  return wp.ammo===Infinity?Infinity:(G.ammo[G.turnTeam][id]||0);}
+  var bag=G.ammo[G.turnTeam]||{};
+  return wp.ammo===Infinity?Infinity:(bag[id]||0);}
 function selectWeapon(id,remote){
   if(G.state!=='aim'||G.paused)return;
   if(remote){if(!(isNetHost()&&G.turnTeam===1))return;}
@@ -4050,6 +4235,9 @@ function refreshWeaponBar(){
 
 /* ================= Déroulement ================= */
 function startMatch(seedOpt){
+  G.teams=buildTeams();buildTeamHUD();
+  G.turnTeam=(G.mode!=='net'&&CFG.humans>1)?
+    Math.floor(Math.random()*teamCount()):0;
   genTerrain(seedOpt);buildTerrain();scatterProps();spawnWorms();
   if(SET.dlss)dlssMaterialPass(true);
   G.propBaseCount=props.length;
@@ -4057,24 +4245,26 @@ function startMatch(seedOpt){
   projectiles=[];
   clearDebris();
   scatterInitialMines(); /* mines vraies + factices déjà sur le terrain */
-  G.ammo=makeAmmo();G.paused=false;G.zoom=false;G.strikeTarget=null;
+  G.ammo=makeAmmo(teamCount());
+  G.paused=false;G.zoom=false;G.strikeTarget=null;
   WATER_Y=WATER_BASE;G.controlled=null;G.fuel=100;
   G.retreatT=0;G.retreatFrom=null;G.retreatKind=null;
-  G.initialHP=[teamHP(0),teamHP(1)];
+  G.initialHP=G.teams.map(function(info,t){return teamHP(t);});
   G.suddenDeath=false;G.suddenNextTurn=0;G.catastropheT=0;G.lastCatastrophe='';
   /* largage d'ouverture puis rythme de la config : ça pleut plus qu'avant */
   G.dropQueue=CFG.drops;G.dropAnnounced=false;G.dropPendingT=CFG.drops>0?2.6:0;
   G.nextDropIn=CFG.dropEvery;G.superDropped=false;
   camOffset.set(0,0,0);overview=false;
-  if(worms[0]){
-    camYaw=worms[0].yaw;camPitch=.42;camDist=19;
-    camTarget.copy(worms[0].pos).add(new THREE.Vector3(0,2.2,0));
+  var firstWorm=teamAlive(G.turnTeam)[0]||worms[0];
+  if(firstWorm){
+    camYaw=firstWorm.yaw;camPitch=.42;camDist=19;
+    camTarget.copy(firstWorm.pos).add(new THREE.Vector3(0,2.2,0));
     camPos.copy(camTarget).add(new THREE.Vector3(
       -Math.sin(camYaw)*Math.cos(camPitch),Math.sin(camPitch),
       -Math.cos(camYaw)*Math.cos(camPitch)).multiplyScalar(camDist));
   }
-  G.lastWorm=[null,null];
-  G.turnTeam=G.mode==='duo'?(Math.random()<.5?0:1):0;G.turnCount=0;
+  G.lastWorm=G.teams.map(function(){return null;});
+  G.turnCount=0;
   $('camBtn').textContent='◎ Vue';
   if(!isNetGuest())$('btnAgain').textContent='↻  REVANCHE';
   $('menu').classList.add('hidden');$('endScreen').classList.add('hidden');
@@ -4102,25 +4292,44 @@ function nextWormOf(team){
   /* rotation par identité : l'équipe peut grandir (hache qui coupe un ver
      en deux), aucun indice fixe ne doit supposer 4 vers par équipe */
   var alive=teamAlive(team);if(!alive.length)return null;
-  if(!G.lastWorm)G.lastWorm=[null,null];
+  if(!G.lastWorm||G.lastWorm.length!==teamCount())
+    G.lastWorm=G.teams.map(function(){return null;});
   var idx=alive.indexOf(G.lastWorm[team]);
   var next=alive[(idx+1)%alive.length];
   G.lastWorm[team]=next;
   return next;
 }
-function suddenAtTurn(){return 13+CFG.worms*3;}
-/* mort subite : partie trop longue OU équipe tombée à 15 % de ses PV
-   initiaux (donc 85 % de PV perdus). Renvoie la raison, ou null. */
+/* seuil en tours d'équipes : il grandit avec le nombre d'équipes,
+   pour garder le même nombre de manches complètes avant la fin du monde */
+function suddenAtTurn(){
+  return Math.round((13+wormsPerTeam()*3)*teamCount()/2);
+}
+/* mort subite : partie trop longue OU, quand il ne reste que deux
+   équipes, l'une tombée à 15 % de ses PV initiaux (85 % perdus).
+   À plus de deux équipes, une équipe presque morte ne déclenche pas
+   l'apocalypse pour tout le monde. Renvoie la raison, ou null. */
 function suddenDeathReason(){
   if(G.turnCount>=suddenAtTurn())
     return {kind:'long',text:'La partie dure trop longtemps'};
-  for(var t=0;t<2;t++){
-    if(teamAlive(t).length>0&&G.initialHP[t]>0&&
-       teamHP(t)<=G.initialHP[t]*.15)
-      return {kind:'hp',team:t,
-        text:'Les '+TEAMNAME[t]+' ont perdu 85 % de leurs PV'};
+  var alive=aliveTeams();
+  if(alive.length===2){
+    for(var i=0;i<alive.length;i++){
+      var t=alive[i];
+      if(G.initialHP[t]>0&&teamHP(t)<=G.initialHP[t]*.15)
+        return {kind:'hp',team:t,
+          text:'Les '+TEAMNAME[t]+' ont perdu 85 % de leurs PV'};
+    }
   }
   return null;
+}
+/* prochaine équipe encore en vie dans la rotation des tours */
+function advanceTurnTeam(){
+  var n=teamCount();
+  for(var step=1;step<=n;step++){
+    var cand=(G.turnTeam+step)%n;
+    if(teamAlive(cand).length>0){G.turnTeam=cand;return cand;}
+  }
+  return G.turnTeam;
 }
 function beginTurn(first){
   if(checkEnd())return;
@@ -4134,7 +4343,7 @@ function beginTurn(first){
   worms.forEach(function(w){setWormWeapon(w,w===G.active?'bazooka':null);});
   /* caméra libre : on ne recale plus l'angle derrière le ver actif,
      le point de vue choisi par le joueur reste le sien */
-  var human=isHumanTurn();
+  var info=teamInfo(G.turnTeam);
   var suddenAt=suddenAtTurn();
   /* mort subite : déclenchement (trop long ou -85 % de PV d'une équipe),
      puis un nouvel événement catastrophique aléatoire tous les 4 tours
@@ -4159,7 +4368,7 @@ function beginTurn(first){
   if(catastrophe){
     G.state='catastrophe';G.catastropheT=0;
   }else{
-    G.state=(G.mode==='solo'&&G.turnTeam===1)?'ai':'aim';
+    G.state=isAITurn()?'ai':'aim';
     if(G.state==='ai')planAI();
   }
   /* largages d'armes : nombre de caisses et fréquence de la config */
@@ -4179,25 +4388,27 @@ function beginTurn(first){
   }else if(risen){
     banner('🌊 Mort subite !','L\'eau monte ! À '+G.active.name+' de jouer ('+TEAMNAME[G.turnTeam]+')','#8ac6ff');
   }else{
-    var sub='Équipe des '+TEAMNAME[G.turnTeam]+
+    var sub='Équipe des '+TEAMNAME[G.turnTeam]+' · '+teamWho(G.turnTeam)+
       (Math.abs(G.wind)>=.6?' · vent '+(G.wind>0?'→':'←')+' '+Math.abs(G.wind).toFixed(0):' · vent calme');
     if(first)sub='🗺️ Nouvelle île : '+({collines:'collines',volcan:'volcan',plateau:'plateau',
       crete:'crête',cuvette:'cuvette',dunes:'dunes'}[mapKind]||mapKind)+
       ' · '+mapTheme.name+' · '+sub;
     if(!G.suddenDeath&&(G.turnCount===suddenAt-2||G.turnCount===suddenAt-1))
       sub+=' · ☠️ mort subite imminente (partie trop longue) !';
-    if(!G.suddenDeath){
-      for(var t2=0;t2<2;t2++){
-        if(teamAlive(t2).length>0&&G.initialHP[t2]>0&&
-           teamHP(t2)<=G.initialHP[t2]*.25)
+    if(!G.suddenDeath&&aliveTeams().length===2){
+      aliveTeams().forEach(function(t2){
+        if(G.initialHP[t2]>0&&teamHP(t2)<=G.initialHP[t2]*.25)
           sub+=' · ☠️ les '+TEAMNAME[t2]+' approchent des 85 % de PV perdus !';
-      }
-    }else{
+      });
+    }else if(G.suddenDeath){
       sub+=' · ☠️ mort subite : prochaine catastrophe dans '+
         Math.max(0,G.suddenNextTurn-G.turnCount)+' tour(s)';
     }
-    banner((human?(G.mode==='duo'?'Joueur '+(G.turnTeam+1)+' — ':'À toi, '):(G.mode==='net'?'Adversaire — ':''))+G.active.name+' !',
-      sub,TEAMCSS[G.turnTeam]);
+    var prefix=G.mode==='net'?
+      (G.turnTeam===NET.team?'À toi, ':'Adversaire — '):
+      (info&&info.kind==='ai'?('🤖 IA '+info.num+' — '):
+      (CFG.humans>1&&info?('Joueur '+info.num+' — '):'À toi, '));
+    banner(prefix+G.active.name+' !',sub,TEAMCSS[G.turnTeam]);
   }
   refreshWeaponBar();
   updateHUD();
@@ -4211,24 +4422,35 @@ function endTurn(){
   G.charging=false;G.power=0;$('powerFill').style.width='0%';
   if(checkEnd())return;
   if(prevWorm&&prevWorm.alive)speakLine(prevWorm,LINES.end,.45);
-  G.turnTeam=1-G.turnTeam;
+  advanceTurnTeam(); /* on saute les équipes éliminées */
   if(G.turnCount%3===0&&crates.filter(function(c){return c.alive;}).length<3)spawnCrate();
   beginTurn(false);
 }
 function checkEnd(){
-  var a=teamAlive(0).length,b=teamAlive(1).length;
-  if(a>0&&b>0)return false;
+  var alive=aliveTeams();
+  if(alive.length>1)return false;
   G.state='over';trajDots.visible=false;G.dropPendingT=0;G.controlled=null;
   exitMouseCam(); /* le palmarès et la revanche se cliquent au curseur */
   var title,text;
-  if(a===0&&b===0){title='🤝 Match nul !';text='Il ne reste plus un seul ver debout. Quelle boucherie !';}
-  else{
-    var win=a>0?0:1;
+  if(alive.length===0){
+    title='🤝 Match nul !';
+    text='Il ne reste plus un seul ver debout. Quelle boucherie !';
+  }else{
+    var win=alive[0],info=teamInfo(win);
     title='🏆 Les '+TEAMNAME[win]+' gagnent !';
-    text=(G.mode==='solo'?(win===0?'Bravo Pierre, les Bleus sont à l\'eau !':'L\'IA remporte la manche… la revanche ?')
-      :(G.mode==='net'?(win===NET.team?'Bravo, tu remportes la partie en ligne !':'Ton adversaire remporte la partie en ligne… la revanche ?')
-      :'Joueur '+(win+1)+' remporte la partie !'))+
-      ' Il reste '+teamAlive(win).length+' ver(s) debout, '+Math.ceil(teamHP(win))+' PV au total, en '+G.turnCount+' tours.';
+    var who;
+    if(G.mode==='net')
+      who=win===NET.team?'Bravo, tu remportes la partie en ligne !':
+        'Ton adversaire remporte la partie en ligne… la revanche ?';
+    else if(info&&info.kind==='ai')
+      who='🤖 L\'IA '+info.num+' ('+DIFFNAME[aiDiffOf(win)]+
+        ') remporte la manche… la revanche ?';
+    else if(CFG.humans>1&&info)
+      who='Joueur '+info.num+' remporte la partie !';
+    else
+      who='Bravo Pierre, les autres équipes sont à l\'eau !';
+    text=who+' Il reste '+teamAlive(win).length+' ver(s) debout, '+
+      Math.ceil(teamHP(win))+' PV au total, en '+G.turnCount+' tours.';
   }
   $('endTitle').textContent=title;$('endText').textContent=text;
   var awardRows=computeAwards();
@@ -4754,12 +4976,12 @@ function fireLipstick(w){
     banner('💄 Trop loin pour un bisou !',
       'Approche-toi à moins de '+KISS_RANGE+' m d\'un ver ennemi','#ff8ab0');
     SFX.pop();
-    if(G.mode==='solo'&&G.turnTeam===1){G.state='settle';G.settleT=.8;refreshWeaponBar();}
+    if(isAITurn()){G.state='settle';G.settleT=.8;refreshWeaponBar();}
     return;
   }
-  if(teamAlive(w.team).length>=Math.max(8,CFG.worms+4)){
-    banner('💄 Équipe pleine !',Math.max(8,CFG.worms+4)+' vers maximum, impossible de recruter','#ff8ab0');
-    if(G.mode==='solo'&&G.turnTeam===1){G.state='settle';G.settleT=.8;refreshWeaponBar();}
+  if(teamAlive(w.team).length>=Math.max(8,wormsPerTeam()+4)){
+    banner('💄 Équipe pleine !',Math.max(8,wormsPerTeam()+4)+' vers maximum, impossible de recruter','#ff8ab0');
+    if(isAITurn()){G.state='settle';G.settleT=.8;refreshWeaponBar();}
     return;
   }
   if(ammoOf('lipstick')!==Infinity)G.ammo[G.turnTeam].lipstick--;
@@ -5555,6 +5777,7 @@ function catastropheStrike(p,st){
 function resumeAfterCatastrophe(){
   if(checkEnd())return;
   if(!G.active||!G.active.alive){
+    if(teamAlive(G.turnTeam).length===0)advanceTurnTeam();
     G.active=nextWormOf(G.turnTeam);
     if(!G.active){checkEnd();return;}
     G.fuel=100;
@@ -5562,10 +5785,15 @@ function resumeAfterCatastrophe(){
   worms.forEach(function(w){
     setWormWeapon(w,w===G.active?G.weapon:null);});
   G.timer=SET.turnTime;
-  G.state=(G.mode==='solo'&&G.turnTeam===1)?'ai':'aim';
+  G.state=isAITurn()?'ai':'aim';
   if(G.state==='ai')planAI();
-  banner((isHumanTurn()?'À toi, ':'')+G.active.name+' !',
-    '☠️ Mort subite en cours — équipe des '+TEAMNAME[G.turnTeam],
+  var info=teamInfo(G.turnTeam);
+  banner((G.mode==='net'?(G.turnTeam===NET.team?'À toi, ':'Adversaire — '):
+    (info&&info.kind==='ai'?('🤖 IA '+info.num+' — '):
+    (CFG.humans>1&&info?('Joueur '+info.num+' — '):'À toi, ')))+
+    G.active.name+' !',
+    '☠️ Mort subite en cours — équipe des '+TEAMNAME[G.turnTeam]+
+    ' · '+teamWho(G.turnTeam),
     TEAMCSS[G.turnTeam]);
   refreshWeaponBar();updateHUD();
 }
@@ -5721,7 +5949,7 @@ function fireMother(w,targetOpt){
     banner('📞 Personne à viser !',
       'Vise un ver ennemi avec la mire (à moins de '+MOTHER_RANGE+' m)','#ffb7d5');
     SFX.pop();
-    if(G.mode==='solo'&&G.turnTeam===1){G.state='settle';G.settleT=.8;refreshWeaponBar();}
+    if(isAITurn()){G.state='settle';G.settleT=.8;refreshWeaponBar();}
     return;
   }
   if(ammoOf('mother')!==Infinity)G.ammo[G.turnTeam].mother--;
@@ -6017,7 +6245,7 @@ function axeHit(p,hit){
   dir.normalize();
   if(hit.type==='worm'){
     var v=hit.worm,enemy=v.team!==p.owner.team;
-    if(enemy&&!v.splitHalf&&v.hp>1&&teamAlive(v.team).length<Math.max(8,CFG.worms+4)){
+    if(enemy&&!v.splitHalf&&v.hp>1&&teamAlive(v.team).length<Math.max(8,wormsPerTeam()+4)){
       if(p.owner.stats)p.owner.stats.splits++;
       if(p.owner.stats)p.owner.stats.hits++;
       splitWorm(v,hit.point,dir);
@@ -6130,12 +6358,19 @@ function killWorm(w,cause,impulse,attacker){
   if(cause==='water'){
     SFX.splash();
     burst(w.pos.clone().add(new THREE.Vector3(0,.6,0)),34,5,[[.5,.8,1],[.85,.95,1]],.9,5,13);
-    banner('🌊 '+w.name+' coule !','Les '+TEAMNAME[w.team]+' perdent un ver',TEAMCSS[w.team]);
+    banner('🌊 '+w.name+' coule !',
+      teamAlive(w.team).length===0?
+        '☠️ Les '+TEAMNAME[w.team]+' ('+teamWho(w.team)+') sont éliminés !':
+        'Les '+TEAMNAME[w.team]+' perdent un ver',TEAMCSS[w.team]);
     w.corpseT=-1;w.ragdoll=false;
     scene.remove(w.mesh);
   }else{
     burst(w.pos.clone().add(new THREE.Vector3(0,1.2,0)),30,6,[[1,.62,.2],[.95,.7,.5]],.9,4,11);
-    banner('💀 '+w.name+' est éliminé !','Plus que '+teamAlive(w.team).length+' ver(s) chez les '+TEAMNAME[w.team],TEAMCSS[w.team]);
+    banner('💀 '+w.name+' est éliminé !',
+      teamAlive(w.team).length===0?
+        '☠️ Les '+TEAMNAME[w.team]+' ('+teamWho(w.team)+') sont éliminés !':
+        'Plus que '+teamAlive(w.team).length+' ver(s) chez les '+TEAMNAME[w.team],
+      TEAMCSS[w.team]);
     /* le corps part en ragdoll, la tombe n'apparaît qu'une fois retombé */
     if(!impulse||impulse.length()<6){
       w.vel.y=Math.max(w.vel.y,7);
@@ -6175,10 +6410,15 @@ function muzzlePosSim(w,pitchDeg){
 }
 function planAI(){
   var w=G.active;
-  var enemies=teamAlive(0);
+  /* toutes les autres équipes sont des ennemies, humaines ou IA */
+  var enemies=worms.filter(function(e){return e.alive&&e.team!==w.team;});
   var target=enemies[0],best=1e9;
-  enemies.forEach(function(e){var d=e.pos.distanceTo(w.pos);if(d<best){best=d;target=e;}});
-  var dist=best;
+  enemies.forEach(function(e){
+    /* plus proche d'abord, petit bonus pour finir les vers blessés */
+    var score=e.pos.distanceTo(w.pos)-(100-Math.max(0,e.hp))*.045;
+    if(score<best){best=score;target=e;}
+  });
+  var dist=target?target.pos.distanceTo(w.pos):30;
   var cand=[['bazooka',3]];
   function add(id,wt,cond){if(cond&&ammoOf(id)>0)cand.push([id,wt]);}
   add('grenade',2,dist>=14);add('cluster',2,dist>=15);add('strike',1.5,dist>=16);
@@ -6229,7 +6469,7 @@ function aiSolve(){
     plan.pitch=direct?clamp(Math.atan2((t.pos.y+1.1)-(w.pos.y+1.75),
       Math.hypot(t.pos.x-w.pos.x,t.pos.z-w.pos.z))*180/Math.PI,-5,40):
       (plan.weapon==='sheep'?27:(plan.weapon==='kamikaze'?0:(plan.weapon==='bass'?14:(plan.weapon==='lipstick'?10:42))));
-    if(direct){var errA=[2.6,1.4,.5][G.diff];plan.pitch+=rand(-1,1)*errA;w.yaw+=rand(-1,1)*errA*.008;}
+    if(direct){var errA=[2.6,1.4,.5][aiDiffOf()];plan.pitch+=rand(-1,1)*errA;w.yaw+=rand(-1,1)*errA*.008;}
     plan.power=60;return;
   }
   var windF=weaponDef(plan.weapon).wind;
@@ -6241,7 +6481,7 @@ function aiSolve(){
       if(err<bestErr){bestErr=err;bp=pitch;bpow=power;}
     }
   }
-  var errScale=[9,4.5,1.6][G.diff];
+  var errScale=[9,4.5,1.6][aiDiffOf()];
   plan.pitch=clamp(bp+rand(-1,1)*errScale*.55,5,85);
   plan.power=clamp(bpow+rand(-1,1)*errScale*1.15,12,100);
   if(plan.weapon==='banana'){
@@ -6283,7 +6523,7 @@ function updateAI(dt){
       if(weaponDef(plan.weapon).type!=='charge'){
         w.pitch=plan.pitch;G.state='aim';
         if((plan.weapon==='strike'||plan.weapon==='shoes')&&plan.target&&plan.target.alive){
-          var errS=[7,3.5,1.2][G.diff];
+          var errS=[7,3.5,1.2][aiDiffOf()];
           var destAI=plan.target.pos.clone().add(
             new THREE.Vector3(rand(-1,1)*errS,0,rand(-1,1)*errS));
           if(plan.weapon==='strike')fireAirstrike(w,destAI);else fireShoes(w,destAI);
@@ -7013,7 +7253,7 @@ function updateProjectiles(dt){
             var desYaw=Math.atan2(tgt.pos.x-p.pos.x,tgt.pos.z-p.pos.z);
             var dyaw=(desYaw-p.yaw)%TAU;
             if(dyaw>Math.PI)dyaw-=TAU;if(dyaw<-Math.PI)dyaw+=TAU;
-            var rate=[1.15,1.7,2.4][G.diff];
+            var rate=[1.15,1.7,2.4][aiDiffOf(p.owner.team)];
             p.yaw+=clamp(dyaw,-rate*dt,rate*dt);
             var desPitch=clamp(Math.atan2((tgt.pos.y+1.1)-p.pos.y,
               Math.hypot(tgt.pos.x-p.pos.x,tgt.pos.z-p.pos.z))*180/Math.PI,-45,45);
@@ -7049,7 +7289,7 @@ function updateProjectiles(dt){
             var kDes=Math.atan2(kt.pos.x-p.pos.x,kt.pos.z-p.pos.z);
             var kDy=(kDes-p.yaw)%TAU;
             if(kDy>Math.PI)kDy-=TAU;if(kDy<-Math.PI)kDy+=TAU;
-            var kRate=[1.5,2.1,2.8][G.diff];
+            var kRate=[1.5,2.1,2.8][aiDiffOf(p.owner.team)];
             p.yaw+=clamp(kDy,-kRate*dt,kRate*dt);
             if(kbd<3.4)boom=true;
             if(p.grounded){
@@ -8012,7 +8252,7 @@ function netBindChannel(dc){
   dc.onclose=function(){
     if(NET.dc!==dc)return; /* ancienne connexion remplacée */
     if(NET.started||inMatch())
-      netDisconnect('🔌 Connexion fermée par l\'autre appareil. Retour au menu : tu peux relancer en solo ou à 2 sur le même écran.');
+      netDisconnect('🔌 Connexion fermée par l\'autre appareil. Retour au menu : tu peux relancer sur le même écran, humains et IA au choix.');
     else if(NET.connected)netStatus('Connexion fermée.');
     NET.connected=false;
   };
@@ -8026,8 +8266,9 @@ function netSetupPeer(role){
   if(NET.pc){try{NET.pc.close();}catch(e){}}
   NET.role=role;NET.team=role==='host'?0:1;
   NET.connected=false;NET.started=false;NET.remoteInput=null;
-  if(typeof updateCfgUI==='function')updateCfgUI();
   G.mode='net';
+  if(typeof updateCfgUI==='function')updateCfgUI();
+  if(typeof updatePlayersUI==='function')updatePlayersUI();
   var pc=new RTCPeerConnection({iceCandidatePoolSize:4,iceServers:[
     {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302',
            'stun:stun2.l.google.com:19302','stun:stun.cloudflare.com:3478']}]});
@@ -8036,7 +8277,7 @@ function netSetupPeer(role){
     if(NET.pc!==pc)return;
     var st=pc.connectionState;
     if((st==='disconnected'||st==='failed'||st==='closed')&&(NET.started||inMatch())){
-      netDisconnect('🔌 Connexion perdue ('+st+'). Retour au menu : solo et 2 joueurs même écran restent disponibles. Astuce : le même Wi-Fi ou un partage de connexion passe presque toujours.');
+      netDisconnect('🔌 Connexion perdue ('+st+'). Retour au menu : les parties même écran, humains et IA au choix, restent disponibles. Astuce : le même Wi-Fi ou un partage de connexion passe presque toujours.');
     }else if(st==='failed'){
       netStatus('❌ Connexion directe impossible sur ce réseau (NAT strict). Essaie le même Wi-Fi pour les deux appareils, ou un partage de connexion du téléphone.');
     }
@@ -8052,12 +8293,12 @@ function netDisconnect(msg,fromMenu){
   NET.pc=null;NET.dc=null;NET.role=null;NET.connected=false;NET.started=false;
   NET.remoteInput=null;
   if(typeof updateCfgUI==='function')updateCfgUI();
-  G.mode='solo';G.fps=false;G.strikeTarget=null;G.paused=false;
+  G.mode='local';G.fps=false;G.strikeTarget=null;G.paused=false;
   Array.prototype.forEach.call($('modeRow').children,function(c){
-    c.classList.toggle('sel',c.dataset.mode==='solo');});
+    c.classList.toggle('sel',c.dataset.mode==='local');});
   $('netPanel').classList.add('hidden');
-  $('diffRow').style.opacity=1;$('diffLabel').style.opacity=1;
   $('btnStart').textContent='▶  À L\'ATTAQUE !';
+  if(typeof updatePlayersUI==='function')updatePlayersUI();
   if(msg)netStatus(msg);
   if(!fromMenu){
     G.state='menu';G.controlled=null;
@@ -8445,11 +8686,11 @@ function netApplySnapshot(snap){
     speakLine(G.active,LINES.start,.45);
   if(G.state==='over'&&!NET.guestEndShown){
     NET.guestEndShown=true;exitMouseCam();
-    var a=teamAlive(0).length,b=teamAlive(1).length;
+    var alive=aliveTeams();
     var title,text;
-    if(a===0&&b===0){title='🤝 Match nul !';text='Il ne reste plus un seul ver debout.';}
+    if(alive.length===0){title='🤝 Match nul !';text='Il ne reste plus un seul ver debout.';}
     else{
-      var win=a>0?0:1;
+      var win=alive[0];
       title='🏆 Les '+TEAMNAME[win]+' gagnent !';
       text=(win===NET.team?'Bravo, tu remportes la partie en ligne !':
         'Ton adversaire remporte la partie en ligne… la revanche ?')+
@@ -8465,7 +8706,7 @@ function netApplySnapshot(snap){
 function guestFrame(dt,t){
   if(!G.paused&&G.state!=='over'&&NET.lastSnapAt&&
      performance.now()-NET.lastSnapAt>7000){
-    netDisconnect('🔌 Plus de nouvelles de l\'hôte depuis 7 s : partie interrompue. Retour au menu, solo et 2 joueurs même écran restent disponibles.');
+    netDisconnect('🔌 Plus de nouvelles de l\'hôte depuis 7 s : partie interrompue. Retour au menu, les parties même écran, humains et IA au choix, restent disponibles.');
     return;
   }
   var w=G.active,moveIn=0,jetIn=false;
@@ -8631,49 +8872,149 @@ function updateCfgUI(){
     dropEvery:['tour','tours'],mines:['mine','mines'],fakeMines:['factice','factices']};
   for(var k in CFG){
     var el=$('cfgVal-'+k);
-    if(el)el.innerHTML=CFG[k]+'<small>'+labels[k][CFG[k]===1?0:1]+'</small>';
+    if(el&&labels[k])
+      el.innerHTML=CFG[k]+'<small>'+labels[k][CFG[k]===1?0:1]+'</small>';
   }
   var guest=(typeof NET!=='undefined'&&NET.role==='guest');
   Array.prototype.forEach.call(document.querySelectorAll('#cfgGrid [data-cfg]'),function(b){
     var key=b.dataset.cfg,delta=parseInt(b.dataset.delta,10);
     b.disabled=guest||CFG[key]+delta<CFG_RANGE[key][0]||CFG[key]+delta>CFG_RANGE[key][1];
   });
-  $('cfgSummary').textContent=CFG.worms+' vers/équipe · '+
+  var perTeam=wormsPerTeam(buildTeams().length);
+  $('cfgSummary').textContent=perTeam+' vers/équipe'+
+    (perTeam<CFG.worms?' (plafond perf)':'')+' · '+
     (CFG.drops>0?(CFG.drops+' caisse'+(CFG.drops>1?'s':'')+' / '+
       CFG.dropEvery+' tour'+(CFG.dropEvery>1?'s':'')):'aucun largage')+
     ' · '+CFG.mines+' mines + '+CFG.fakeMines+' factices';
   $('cfgNote').textContent=guest?
     'Tu es l\'invité : c\'est la config de l\'hôte qui s\'appliquera aux deux joueurs.':
-    'La config s\'applique à la prochaine partie (revanche comprise). En ligne, c\'est la config de l\'hôte qui compte pour les deux joueurs.';
+    'La config s\'applique à la prochaine partie (revanche comprise). En ligne (1 contre 1), c\'est la config de l\'hôte qui compte pour les deux joueurs.';
 }
 $('cfgGrid').addEventListener('click',function(e){
   var b=e.target.closest('[data-cfg]');if(!b||b.disabled)return;
   audio();
   var key=b.dataset.cfg;
   CFG[key]=clamp(CFG[key]+parseInt(b.dataset.delta,10),CFG_RANGE[key][0],CFG_RANGE[key][1]);
-  updateCfgUI();SFX.pop();b.blur();
+  updateCfgUI();updatePlayersUI();
+  if(key==='worms')refreshBackdropTeams();
+  SFX.pop();b.blur();
 });
 updateCfgUI();
 
-/* ================= Menu ================= */
+/* ================= Menu : joueurs humains / IA ================= */
+var backdropTimer=0;
+function refreshBackdropTeams(){
+  /* l'île du menu montre déjà les équipes choisies, mais recréer
+     tous les vers à chaque tap de stepper serait lourd : on attend
+     que le joueur ait fini de régler les compteurs */
+  if(G.state!=='menu'||!worms.length)return;
+  clearTimeout(backdropTimer);
+  backdropTimer=setTimeout(function(){
+    if(G.state!=='menu')return;
+    G.teams=buildTeams();buildTeamHUD();
+    spawnWorms();
+    worms.forEach(function(w){setWormWeapon(w,'bazooka');});
+    G.active=null;
+  },1800);
+}
+function updatePlayersUI(){
+  clampPlayers();
+  var net=G.mode==='net';
+  var total=CFG.humans+CFG.ais;
+  $('playersVal-humans').textContent=CFG.humans;
+  $('playersVal-ais').textContent=CFG.ais;
+  $('playersGrid').classList.toggle('off',net);
+  Array.prototype.forEach.call(
+    document.querySelectorAll('#playersGrid [data-players]'),function(b){
+      var key=b.dataset.players,delta=parseInt(b.dataset.delta,10);
+      var next=CFG[key]+delta,nextTotal=total+delta;
+      b.disabled=net||next<CFG_RANGE[key][0]||next>CFG_RANGE[key][1]||
+        nextTotal<2||nextTotal>MAX_TEAMS;
+    });
+  var teams=buildTeams();
+  var preview=$('teamPreview');preview.textContent='';
+  teams.forEach(function(info,t){
+    var chip=document.createElement('span');chip.className='teamChip';
+    var dot=document.createElement('span');dot.className='dot';
+    dot.style.background=TEAMCSS[t];
+    chip.appendChild(dot);
+    chip.appendChild(document.createTextNode(TEAMNAME[t]+' '));
+    var small=document.createElement('small');
+    small.textContent=net?info.label:
+      (info.kind==='ai'?'🤖 IA '+info.num+' · '+DIFFNAME[info.diff]:
+       '👤 J'+info.num);
+    chip.appendChild(small);
+    preview.appendChild(chip);
+  });
+  var perTeam=wormsPerTeam(teams.length);
+  $('playersNote').textContent=net?
+    'En ligne, c\'est du 1 contre 1 : les compteurs humains / IA '+
+    's\'appliquent aux parties sur le même écran.':
+    total+' équipes (2 à 6) · '+perTeam+' vers chacune ('+(total*perTeam)+
+    ' vers sur l\'île)'+(perTeam<CFG.worms?
+      ' · vers plafonnés pour garder le jeu fluide':'')+
+    ' · la dernière équipe debout gagne.';
+  /* difficulté réglable IA par IA */
+  var box=$('aiDiffBox');box.textContent='';
+  if(!net&&CFG.ais>0){
+    var head=document.createElement('div');head.className='rowLabel';
+    head.textContent=CFG.ais>1?'Difficulté de chaque IA':'Difficulté de l\'IA';
+    box.appendChild(head);
+    teams.forEach(function(info,t){
+      if(info.kind!=='ai')return;
+      var row=document.createElement('div');row.className='aiDiffRow';
+      var who=document.createElement('div');who.className='who';
+      var dot=document.createElement('span');dot.className='dot';
+      dot.style.background=TEAMCSS[t];
+      who.appendChild(dot);
+      who.appendChild(document.createTextNode(
+        '🤖 IA '+info.num+' · '+TEAMNAME[t]));
+      row.appendChild(who);
+      var seg=document.createElement('div');seg.className='seg';
+      DIFFNAME.forEach(function(name,d){
+        var b=document.createElement('button');b.type='button';
+        b.className='opt'+(info.diff===d?' sel':'');
+        b.textContent=name;
+        b.dataset.ai=String(info.num-1);b.dataset.diff=String(d);
+        b.setAttribute('aria-label',
+          'IA '+info.num+' en difficulté '+name);
+        seg.appendChild(b);
+      });
+      row.appendChild(seg);
+      box.appendChild(row);
+    });
+  }
+}
+$('playersGrid').addEventListener('click',function(e){
+  var b=e.target.closest('[data-players]');if(!b||b.disabled)return;
+  audio();
+  CFG[b.dataset.players]+=parseInt(b.dataset.delta,10);
+  clampPlayers();
+  updatePlayersUI();updateCfgUI();refreshBackdropTeams();
+  SFX.pop();b.blur();
+});
+$('aiDiffBox').addEventListener('click',function(e){
+  var b=e.target.closest('[data-ai]');if(!b)return;
+  audio();
+  CFG.aiDiffs[parseInt(b.dataset.ai,10)]=parseInt(b.dataset.diff,10);
+  clampPlayers();updatePlayersUI();
+  SFX.pop();b.blur();
+});
 $('modeRow').addEventListener('click',function(e){
   var b=e.target.closest('.opt');if(!b)return;audio();
+  if(b.dataset.mode!=='net'&&G.mode==='net'&&(NET.pc||NET.role))
+    netDisconnect('Retour au même écran : connexion en ligne fermée.',true);
   G.mode=b.dataset.mode;
-  Array.prototype.forEach.call($('modeRow').children,function(c){c.classList.toggle('sel',c===b);});
-  var noAI=G.mode!=='solo';
-  $('diffRow').style.opacity=noAI?.35:1;
-  $('diffLabel').style.opacity=noAI?.35:1;
+  Array.prototype.forEach.call($('modeRow').children,function(c){
+    c.classList.toggle('sel',c===b);});
   $('netPanel').classList.toggle('hidden',G.mode!=='net');
   $('btnStart').textContent=G.mode==='net'?
     '🌐 Connecte les deux appareils pour démarrer':'▶ \u00a0À L\'ATTAQUE\u00a0!';
-  SFX.pop();
+  updatePlayersUI();updateCfgUI();refreshBackdropTeams();
+  SFX.pop();b.blur();
 });
-$('diffRow').addEventListener('click',function(e){
-  var b=e.target.closest('.opt');if(!b)return;audio();
-  G.diff=parseInt(b.dataset.diff,10);
-  Array.prototype.forEach.call($('diffRow').children,function(c){c.classList.toggle('sel',c===b);});
-  SFX.pop();
-});
+updatePlayersUI();
+
 $('btnStart').addEventListener('click',function(){
   audio();$('btnStart').blur();
   if(G.mode==='net'){
@@ -8694,7 +9035,7 @@ $('btnAgain').addEventListener('click',function(){
 });
 function goToMenu(){
   exitMouseCam();hideMouseHint();
-  if(G.mode==='net')netDisconnect('Retour au menu : connexion fermée. Tu peux relancer en solo ou à 2 sur le même écran.',true);
+  if(G.mode==='net')netDisconnect('Retour au menu : connexion fermée. Tu peux relancer sur le même écran, humains et IA au choix.',true);
   G.paused=false;G.zoom=false;G.fps=false;G.strikeTarget=null;
   $('endScreen').classList.add('hidden');
   $('pauseScreen').classList.add('hidden');
@@ -8901,6 +9242,7 @@ applyQuality();
 
 /* ================= Caméra & boucle ================= */
 function setupBackdrop(){
+  G.teams=buildTeams();buildTeamHUD();
   genTerrain();buildTerrain();scatterProps();spawnWorms();
   if(SET.dlss)dlssMaterialPass(true);
   G.propBaseCount=props.length;
@@ -9020,7 +9362,7 @@ function frame(){
       }
     }
     if(G.state==='ai')updateAI(dt);
-    if(G.state==='retreat'&&G.mode==='solo'&&G.turnTeam===1)updateAIRetreat(dt);
+    if(G.state==='retreat'&&isAITurn())updateAIRetreat(dt);
     if(G.state==='aim'||G.state==='ai'){
       if(G.dropQueue>0&&CFG.drops>0){
         G.dropPendingT-=dt;
@@ -9175,6 +9517,8 @@ requestAnimationFrame(frame);
 /* crochets de vérification (tests en partie réelle, invisibles pour le joueur) */
 window.__W3D={
   get G(){return G;},get NET(){return NET;},get CFG(){return CFG;},
+  buildTeams:buildTeams,aliveTeams:aliveTeams,isAITurn:isAITurn,
+  wormsPerTeam:wormsPerTeam,updatePlayersUI:updatePlayersUI,
   get cam(){return {yaw:camYaw,pitch:camPitch,dist:camDist,offset:camOffset};},
   mines:function(){return mines;},
   motherTarget:motherTarget,fireMother:fireMother,fireMinigun:fireMinigun,

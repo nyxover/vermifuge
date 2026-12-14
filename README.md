@@ -1,6 +1,6 @@
 # Vermifuge
 
-Jeu d'artillerie tour par tour en 3D, jouable directement dans le navigateur, sur téléphone comme sur ordinateur. Deux équipes de vers casqués s'affrontent sur une île destructible générée de façon procédurale : chaque partie a sa propre île, son thème et ses structures.
+Jeu d'artillerie tour par tour en 3D, jouable directement dans le navigateur, sur téléphone comme sur ordinateur. Des équipes de vers casqués s'affrontent sur une île destructible générée de façon procédurale : chaque partie a sa propre île, son thème et ses structures.
 
 ## Jouer
 
@@ -8,8 +8,7 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 
 ## Modes
 
-- **Solo contre l'IA** : trois difficultés.
-- **2 joueurs sur le même écran**.
+- **Multi-joueurs local configurable** : 1 à 4 joueurs humains et 0 à 4 joueurs artificiels (IA), jusqu'à 6 équipes au total sur la même partie, chacun son équipe de vers, tour par tour sur le même écran. Solo contre l'IA (trois difficultés), duel entre humains, mêlée humains + IA, tout est possible depuis la config de partie.
 - **En ligne expérimental** : pair-à-pair WebRTC, même Wi-Fi ou à distance, avec codes d'invitation et de réponse à copier-coller. Pas de serveur relais : certains réseaux stricts peuvent bloquer la connexion directe, le même Wi-Fi ou un partage de connexion reste le plus fiable.
 
 ## Ce qu'il y a dedans

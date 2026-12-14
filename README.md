@@ -24,6 +24,11 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 - Mines déjà posées sur le terrain dès le début de la partie, placées aléatoirement, vraies et factices mélangées : impossible de savoir lesquelles explosent avant de marcher dessus.
 - 3 secondes pour fuir après avoir posé une dynamite ou une mine, avant l'explosion.
 - Mort subite : l'eau monte en fin de partie, et des événements catastrophiques aléatoires se déclenchent quand la partie devient trop longue ou qu'une équipe a perdu 85 % de ses points de vie.
+- Palmarès de fin de partie : tableau des meilleurs joueurs, chaque ligne aux couleurs du joueur concerné, avec des titres tirés au hasard selon le déroulement de la partie (joueur le plus con, le plus d'extrême droite, le plus précis, le plus bourré, et d'autres récompenses du même tonneau).
+- Répliques aléatoires des vers en début et fin de tour, avec des voix pitchées à +3, et bruitages plus drôles et de meilleure qualité.
+- Animations des armes pendant les déplacements : le mouton gigote quand on marche avec, et pour « Appelle ta mère », le ver pleure à grosses larmes en se frottant les yeux pendant qu'il avance.
+- Un mode DLSS 5 factice, caché dans les options : quand il est activé, les textures du jeu sont remplacées par des images générées, pour un rendu « next-gen » totalement assumé comme faux.
+- Interface responsive : menu et config de partie adaptatifs, du grand écran au téléphone, sans boutons coupés ; le titre « Vermifuge » est affiché partout.
 
 ## Arsenal
 

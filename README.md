@@ -9,7 +9,7 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 ## Modes
 
 - **Multi-joueurs local configurable** : 1 à 4 joueurs humains et 0 à 4 joueurs artificiels (IA), jusqu'à 6 équipes au total sur la même partie, chacun son équipe de vers, tour par tour sur le même écran. Solo contre l'IA (trois difficultés), duel entre humains, mêlée humains + IA, tout est possible depuis la config de partie.
-- **En ligne expérimental** : pair-à-pair WebRTC, même Wi-Fi ou à distance, avec codes d'invitation et de réponse à copier-coller. Pas de serveur relais : certains réseaux stricts peuvent bloquer la connexion directe, le même Wi-Fi ou un partage de connexion reste le plus fiable.
+- **En ligne par code unique** : l'hôte crée la partie et obtient un seul code court de 6 caractères ; tout le monde rejoint en tapant ce même code, jusqu'à 6 équipes, IA en complément au choix de l'hôte. Salon avec présence et équipes, code valable pour les revanches, et si un invité part en pleine partie une IA prend son relais. Connexion pair-à-pair WebRTC via PeerJS (mise en relation et relais inclus).
 
 ## Ce qu'il y a dedans
 
@@ -19,14 +19,14 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 - Stick analogique précis, barre verticale d'élévation au doigt, bouton jetpack sous le pouce droit, menu des armes repliable sur le bord de l'écran.
 - Largages aléatoires d'armes en parachute, plus fréquents qu'avant, avec fréquence réglable dans la config de partie.
 - Config de partie avant de jouer : nombre de largages, nombre de vers par équipe, et les autres réglages de la manche.
-- Caméra libre : les déplacements de caméra ne contraignent plus à faire un 360° autour du ver actif.
+- Caméra libre : les déplacements de caméra ne contraignent plus à faire un 360° autour du ver actif. À chaque début de tour, la caméra revient à sa configuration par défaut, en troisième personne derrière le ver actif (angle, hauteur et zoom d'origine).
 - Mines déjà posées sur le terrain dès le début de la partie, placées aléatoirement, vraies et factices mélangées : impossible de savoir lesquelles explosent avant de marcher dessus.
 - 3 secondes pour fuir après avoir posé une dynamite ou une mine, avant l'explosion.
 - Mort subite : l'eau monte en fin de partie, et des événements catastrophiques aléatoires se déclenchent quand la partie devient trop longue ou qu'une équipe a perdu 85 % de ses points de vie.
 - Palmarès de fin de partie : tableau des meilleurs joueurs, chaque ligne aux couleurs du joueur concerné, avec des titres tirés au hasard selon le déroulement de la partie (joueur le plus con, le plus d'extrême droite, le plus précis, le plus bourré, et d'autres récompenses du même tonneau).
 - Répliques aléatoires des vers en début et fin de tour, avec des voix pitchées à +3, et bruitages plus drôles et de meilleure qualité.
 - Animations des armes pendant les déplacements : le mouton gigote quand on marche avec, et pour « Appelle ta mère », le ver pleure à grosses larmes en se frottant les yeux pendant qu'il avance.
-- Un mode DLSS 5 factice, caché dans les options : mode cinématique procédural inspiré de l'image de référence de Pierre (rendu entre Pixar et Unreal Engine 5 : vers lisses et brillants, herbe dense et lumineuse, eau turquoise, lumière dorée, ombres douces), entièrement généré par code, sans pack de textures. Quand il est éteint, les graphismes originaux sont préservés tels quels : c'est le mode performance, toujours jouable.
+- Deux options de rendu indépendantes, cachées dans les options, activables l'une sans l'autre, les deux ensemble, ou aucune : le fake DLSS 5 (basse résolution interne, lissage et netteté caricaturaux, badge à l'écran) et le mode cinématique procédural inspiré de l'image de référence de Pierre (rendu entre Pixar et Unreal Engine 5 en pleine résolution : vers lisses et brillants, herbe dense et lumineuse, eau turquoise, lumière dorée, ombres douces), entièrement généré par code, sans pack de textures. Quand les deux sont éteints, les graphismes originaux sont préservés tels quels : c'est le mode performance, toujours jouable.
 - Interface responsive : menu et config de partie adaptatifs, du grand écran au téléphone, sans boutons coupés ; le titre « Vermifuge » est affiché partout.
 - Caméra souris sur PC : double-clic pour passer en caméra automatique façon jeu 3D (pointer lock, la souris fait tourner la caméra autour du ver actif), re-double-clic ou Échap pour retrouver le curseur et les boutons d'interface.
 - Voix des vers moins robotiques : répliques plus naturelles, pitch et débit variés par ver.

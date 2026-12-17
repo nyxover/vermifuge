@@ -673,7 +673,8 @@
       🕹️ Petit <b>stick analogique</b> : ◀ ▶ tourner, ▲ ▼ avancer / reculer — pousse doucement pour bouger au millimètre, à fond pour sprinter &nbsp;<b>⤒</b> sauter<br>
       🎚️ <b>Barre d'élévation</b> à droite : glisse le doigt pour régler l'angle au degré près (↗ ↘ tap = 1°, maintien = défilement) &nbsp;·&nbsp; maintiens <b>TIRER</b> pour charger<br>
       🎯 <b>Vue FPS</b> à tout moment de ton tour (bouton ou <b>C</b>) : déplace-toi, vise et tire en première personne, re-bascule quand tu veux<br>
-      ✈️ <b>Frappe aérienne</b> : déplace le marqueur au sol au stick ou touche la carte, puis <b>FRAPPER</b> &nbsp;·&nbsp; 🪓 la <b>hache</b> coupe un ver ennemi en deux moitiés jouables !<br>
+      ✈️ <b>Frappe aérienne</b> : déplace le marqueur au sol au stick ou touche la carte, puis <b>FRAPPER</b> &nbsp;·&nbsp; 🪓 la <b>hache</b> coupe un ver en deux moitiés jouables — ennemi, allié de ta propre équipe, ou toi-même !<br>
+      🌐 <b>Déconnexion en ligne</b> : si un invité décroche, la partie attend sa resynchronisation (il rejoint avec le même code et reprend son équipe) avant de passer le relais à une IA<br>
       🎒 Armes : petite pastille discrète sur le bord gauche, le panneau s'ouvre sur le côté sans cacher l'action<br>
       Fusil : la mire suit ton point d'impact, <b>🔭</b> zoome pour viser fin<br>
       🐑 Super Mouton : le <b>stick</b> pilote en vol (◀ ▶ virer, ▲ ▼ monter / descendre), <b>TIRER</b> pour exploser · 🐏 Kamikaze : stick pour courir, sauter, <b>TIRER</b><br>
@@ -4263,7 +4264,16 @@ var G={
    équipes du salon, identique chez tout le monde. */
 var NET={role:null,peer:null,conn:null,conns:[],code:'',players:[],
   connected:false,team:0,remoteInputs:{},lastSnapAt:0,snapT:0,inputT:0,
-  started:false,applying:false,guestEndShown:false,joinTimer:0,createTries:0};
+  started:false,applying:false,guestEndShown:false,joinTimer:0,createTries:0,
+  /* déconnexion d'un invité : on attend d'abord sa resynchronisation
+     (grace[team] = échéance) avant de passer son équipe à l'IA ;
+     reclaimable[team] = équipe reprise possible en rejoignant avec
+     le même code, même après le relais IA. craters = historique des
+     explosions de la manche, renvoyé lors d'une resynchronisation
+     pour reconstruire le terrain à l'identique. */
+  grace:{},reclaimable:{},craters:[],pausedByTeam:-1,
+  lastHostAt:0,reconnecting:false,reconnectTries:0,reconnectTimer:0,
+  resyncWarned:false};
 function isNetHost(){return G.mode==='net'&&NET.role==='host';}
 function isNetGuest(){return G.mode==='net'&&NET.role==='guest';}
 /* envoi : à une connexion précise, sinon diffusion (hôte → tous les
@@ -4546,6 +4556,8 @@ function selectWeapon(id,remote){
     banner('🔥 Minigun','24 balles en rafale : vise bien, ça arrose !','#ffb03a',true);
   if(id==='flashball'&&!remote)
     banner('👮 Flash-ball','1 PV à l\'impact… puis 10 CRS matraquent en groupe, 3 × 22 PV !','#8ac6ff',true);
+  if(id==='axe'&&!remote)
+    banner('🪓 Hache','Coupe un ver en deux moitiés jouables — ennemi, allié de ta propre équipe, ou toi-même !','#ffd93a',true);
   if(!wepCollapsed){wepCollapsed=true;applyWepCollapse();}
   if(isNetGuest()&&!remote){NET.weaponAt=performance.now();netSend({type:'ev',ev:'select',id:id});}
   SFX.click();refreshWeaponBar();
@@ -4635,6 +4647,7 @@ function startMatch(seedOpt){
     /* même graine d'île chez tout le monde, l'hôte simule tout ;
        chaque invité reçoit la liste des équipes et la sienne */
     NET.started=true;NET.guestEndShown=false;
+    NET.craters=[];NET.grace={};NET.reclaimable={};NET.pausedByTeam=-1;
     NET.players=G.teams;
     NET.conns.forEach(function(c){
       c._inMatch=!!c.open;
@@ -6442,6 +6455,11 @@ function explodeCluster(pos,owner){
 function explode(pos,radius,maxDmg,owner,holy,visualOnly){
   if(!visualOnly)netQueueEvent({ev:'explode',x:pos.x,y:pos.y,z:pos.z,
     radius:radius,holy:!!holy});
+  /* historique des cratères : un invité qui se reconnecte en pleine
+     manche rejoue cette liste sur l'île régénérée depuis la graine */
+  if(!visualOnly&&isNetHost()&&NET.craters.length<600)
+    NET.craters.push([Math.round(pos.x*10)/10,Math.round(pos.y*10)/10,
+      Math.round(pos.z*10)/10,Math.round(radius*10)/10]);
   SFX.boom(radius>6.5);
   shake=Math.max(shake,(reduceMotion||!SET.shake)?0:clamp(radius*.09,.35,.8));
   flash.position.copy(pos);flash.visible=true;flashT=.28;
@@ -6519,12 +6537,14 @@ function explode(pos,radius,maxDmg,owner,holy,visualOnly){
   updateHUD();
 }
 /* ================= Hache : un ver coupé en deux =================
-   Règle claire : un ver ennemi touché par la hache devient DEUX vers
+   Règle claire : un ver touché par la hache devient DEUX vers
    jouables de la même équipe, chacun avec la moitié des PV (arrondi bas,
-   minimum 1). Une moitié ne peut pas être recoupée (la hache y fait alors
-   34 dégâts normaux), une équipe plafonne à 8 vers, et à 1 PV le coup
-   est fatal. Les deux moitiés sont projetées latéralement, une à gauche,
-   une à droite, en culbute, puis se relèvent. */
+   minimum 1) — ennemi, allié de sa propre équipe, ou le lanceur
+   lui-même si la hache lui retombe dessus. Une moitié ne peut pas être
+   recoupée (la hache y fait alors des dégâts normaux), une équipe
+   plafonne à 8 vers, et à 1 PV le coup est fatal. Les deux moitiés
+   sont projetées latéralement, une à gauche, une à droite, en
+   culbute, puis se relèvent. */
 function createWorm(team,name,x,z,yaw,prof){
   var parts=makeWormMesh(team,Math.floor(Math.random()*4)+team*2,
     prof||randomProfile(team));
@@ -6617,14 +6637,21 @@ function axeHit(p,hit){
   dir.normalize();
   if(hit.type==='worm'){
     var v=hit.worm,enemy=v.team!==p.owner.team;
-    if(enemy&&!v.splitHalf&&v.hp>1&&teamAlive(v.team).length<Math.max(8,wormsPerTeam()+4)){
+    var cap=Math.max(8,wormsPerTeam()+4);
+    /* la hache coupe aussi les vers de sa propre équipe (et le
+       lanceur lui-même) : même effet, deux moitiés jouables */
+    if(!v.splitHalf&&v.hp>1&&teamAlive(v.team).length<cap){
       if(p.owner.stats)p.owner.stats.splits++;
       if(p.owner.stats)p.owner.stats.hits++;
       splitWorm(v,hit.point,dir);
     }else{
       SFX.chop();
-      if(enemy&&v.splitHalf)
+      if(v.splitHalf)
         banner('🪓 Déjà une moitié !',v.name+' ne peut pas être recoupé','#ffd93a');
+      else if(v.hp>1&&teamAlive(v.team).length>=cap)
+        banner('🪓 Équipe au complet !',
+          'Les '+TEAMNAME[v.team]+' ont déjà '+cap+' vers, impossible d\'en rajouter',
+          '#ffd93a');
       var impulse=dir.clone().multiplyScalar(enemy?9.5:6);
       impulse.y=5.2;
       damageWorm(v,enemy?34:16,impulse,p.owner);
@@ -6797,7 +6824,11 @@ function planAI(){
   add('holy',3,dist>=16);add('sheep',3,true);add('banana',2,dist>=12);
   add('gravray',2,dist>=7&&dist<=34);add('kamikaze',2.5,true);
   add('shoes',2,dist>=14);add('bass',2,dist<24);add('agents',2.5,true);
-  add('dynamite',3,dist<7);add('mine',1.5,dist<8);add('axe',2,dist>=9);
+  add('dynamite',3,dist<7);add('mine',1.5,dist<8);
+  /* l'IA vise la hache sur un ennemi (jamais sur sa propre équipe :
+     couper ses alliés reste un choix de joueur humain), et pas sur
+     une moitié déjà coupée, ça ne servirait à rien */
+  add('axe',2,dist>=9&&target&&!target.splitHalf);
   add('lipstick',3.5,dist<5.5);add('grapple',2,dist>=10&&dist<=34);
   add('shotgun',2.5,dist<17);add('uzi',2,dist<20);
   add('minigun',2.5,dist<27);add('mother',3,dist>=6&&dist<MOTHER_RANGE);
@@ -8004,9 +8035,13 @@ function updateCrosshair(){
     var mt=motherTarget(w);
     if(mt){enemy=true;hit={point:mt.pos,dist:mt.pos.distanceTo(w.pos),worm:mt};}
   }
-  el.className=enemy?'onTarget':(friendly?'friendly':'');
+  /* à la hache, un allié est une cible valide (on peut couper ses
+     propres vers en deux) : la mire passe au rouge comme sur un ennemi */
+  var axeTarget=G.weapon==='axe'&&hit.worm&&!hit.worm.splitHalf;
+  el.className=(enemy||axeTarget)?'onTarget':(friendly?'friendly':'');
   $('chDist').textContent=Math.round(hit.dist)+' m'+(hit.worm?' · '+hit.worm.name:'')+
-    (G.weapon==='mother'&&hit.worm?' 📞':'');
+    (G.weapon==='mother'&&hit.worm?' 📞':'')+
+    (axeTarget?' 🪓':'');
 }
 
 /* ================= Barre d'élévation ================= */
@@ -8687,6 +8722,9 @@ function netRefreshLobbyUI(){
 /* ferme peer et connexions, sans toucher au mode ni à l'écran */
 function netCleanupPeer(){
   if(NET.joinTimer){clearTimeout(NET.joinTimer);NET.joinTimer=0;}
+  if(NET.reconnectTimer){clearTimeout(NET.reconnectTimer);NET.reconnectTimer=0;}
+  NET.reconnecting=false;NET.reconnectTries=0;NET.resyncWarned=false;
+  NET.grace={};NET.reclaimable={};NET.pausedByTeam=-1;
   NET.conns.forEach(function(c){
     c.onclose=null;c.onerror=null;
     try{c.close();}catch(e){}
@@ -8704,6 +8742,9 @@ function netCleanupPeer(){
   NET.remoteInputs={};NET.started=false;NET.createTries=0;
 }
 function netDisconnect(msg,fromMenu){
+  /* fermeture volontaire du salon : prévenir les invités pour
+     qu'ils ne tentent pas une resynchronisation sans objet */
+  if(NET.role==='host')netSend({type:'ev',ev:'bye'});
   netCleanupPeer();
   G.mode='local';G.fps=false;G.strikeTarget=null;G.paused=false;
   Array.prototype.forEach.call($('modeRow').children,function(c){
@@ -8729,6 +8770,13 @@ function netDisconnect(msg,fromMenu){
 /* erreurs PeerJS, traduites en conseils actionnables */
 function netPeerError(err){
   var type=err&&err.type;
+  /* reconnexion en cours après une déconnexion : l'hôte n'est
+     peut-être pas encore revenu dans l'annuaire, on réessaie au
+     lieu d'afficher une erreur fatale */
+  if(NET.role==='guest'&&NET.reconnecting){
+    netScheduleReconnect();
+    return;
+  }
   if(type==='unavailable-id'&&NET.role==='host'&&!NET.connected){
     /* code déjà pris dans l'annuaire : on en tire un autre, en silence */
     if(NET.createTries<8){
@@ -8777,12 +8825,144 @@ function netPeerCommon(peer){
     },1200);
   });
 }
+/* ---- déconnexion d'un invité : attendre la resynchronisation ----
+   Quand un invité décroche en pleine manche (fermeture, erreur ou
+   silence prolongé), on ne remplace pas son équipe tout de suite et
+   on n'affiche pas d'erreur fatale : la partie attend sa
+   resynchronisation pendant NET_GRACE_MS. Il lui suffit de rejoindre
+   à nouveau avec le même code pour reprendre son équipe, l'hôte lui
+   renvoie alors l'état complet (île, cratères, vers, projectiles).
+   Si le délai expire, une IA prend le relais — et l'équipe reste
+   reprenable avec le code jusqu'à la fin de la manche. */
+var NET_GRACE_MS=15000;      /* attente de resynchronisation */
+var NET_STALE_MS=3500;       /* silence avant l'alerte « resync… » */
+var NET_SILENCE_MS=12000;    /* silence avant de déclarer le départ */
+function netWaitingFor(team){
+  return !!(isNetHost()&&NET.grace[team]&&
+    performance.now()<NET.grace[team]);
+}
+function netAiTakeover(team){
+  if(!G.teams[team]||G.teams[team].kind!=='human')return;
+  var aiNum=G.teams.filter(function(t){return t.kind==='ai';}).length+1;
+  G.teams[team]={kind:'ai',num:aiNum,label:'IA '+aiNum+' (remplaçant)',
+    diff:1};
+  NET.players=G.teams;
+  NET.reclaimable[team]=true; /* reprenable avec le code, même après */
+  delete NET.remoteInputs[team];
+  banner('🔌 Les '+TEAMNAME[team]+' ne sont pas revenus',
+    'Une IA prend le relais — ils peuvent toujours rejoindre avec le code '+
+    NET.code+' pour reprendre leur équipe','#ffd93a');
+  buildTeamHUD();updateHUD();
+  if(G.turnTeam===team&&G.state==='aim'){
+    /* c'était son tour : l'IA joue à sa place, avec un peu de temps */
+    G.charging=false;G.power=0;$('powerFill').style.width='0%';
+    G.timer=Math.max(G.timer,14);
+    G.state='ai';planAI();refreshWeaponBar();
+  }
+  /* retreat : updateAIRetreat prend le relais ; flight/settle/
+     catastrophe : le prochain beginTurn verra une équipe IA */
+}
+function netGuestGone(conn){
+  var idx=NET.conns.indexOf(conn);
+  if(idx<0)return;
+  NET.conns.splice(idx,1);
+  var team=conn._team;
+  delete NET.remoteInputs[team];
+  if(NET.role!=='host')return;
+  if(conn._inMatch&&inMatch()&&team>=1&&G.teams[team]&&
+     G.teams[team].kind==='human'){
+    /* attente de resynchronisation : l'équipe reste humaine, le
+       chrono de son tour est gelé (voir frame), et un retour avec
+       le même code la lui rend telle quelle */
+    NET.grace[team]=performance.now()+NET_GRACE_MS;
+    banner('⏳ Les '+TEAMNAME[team]+' se sont déconnectés',
+      'Attente de resynchronisation ('+Math.round(NET_GRACE_MS/1000)+
+      ' s) : ils peuvent rejoindre avec le code '+NET.code+
+      ' pour reprendre leur équipe','#ffd93a');
+    if(G.paused&&NET.pausedByTeam===team){
+      /* la pause venait de l'invité parti : on repart sans lui */
+      NET.pausedByTeam=-1;G.paused=false;
+      $('pauseScreen').classList.add('hidden');
+      netQueueEvent({ev:'pause',on:false});
+      clock.getDelta();
+    }
+    buildTeamHUD();updateHUD();refreshWeaponBar();
+    return;
+  }
+  if(G.state==='menu'){
+    netCompactGuestTeams();
+    netSendLobby();
+    netStatus('👋 Un joueur a quitté le salon '+NET.code+'. Il reste '+
+      netHumanCount()+' humain'+(netHumanCount()>1?'s':'')+
+      ' — le code reste valable pour les autres.');
+  }else{
+    /* écran de fin : prêt pour la revanche sans lui */
+    netCompactGuestTeams();
+    netSendLobby();
+    updatePlayersUI();
+  }
+}
+/* équipe reprenable par un joueur qui (re)joint en pleine manche :
+   d'abord une équipe en attente de resynchronisation, sinon une
+   équipe passée à l'IA remplaçante */
+function netReclaimableTeam(){
+  var t;
+  for(t in NET.grace)
+    if(G.teams[t]&&G.teams[t].kind==='human')return parseInt(t,10);
+  for(t in NET.reclaimable)
+    if(G.teams[t]&&G.teams[t].kind==='ai')return parseInt(t,10);
+  return -1;
+}
+function netReclaimTeam(conn,team){
+  /* une ancienne connexion fantôme de cette équipe ne doit pas
+     coexister avec la nouvelle */
+  NET.conns=NET.conns.filter(function(c){
+    if(c!==conn&&c._team===team){
+      c.onclose=null;c.onerror=null;
+      try{c.close();}catch(e){}
+      return false;
+    }
+    return true;
+  });
+  if(NET.conns.indexOf(conn)<0)NET.conns.push(conn);
+  conn._team=team;conn._inMatch=true;conn._stale=false;
+  conn._lastSeen=performance.now();
+  delete NET.grace[team];delete NET.reclaimable[team];
+  delete NET.remoteInputs[team];
+  var humans=G.teams.filter(function(t){return t.kind==='human';}).length+1;
+  G.teams[team]={kind:'human',num:team,
+    label:humans>2?('Invité '+team):'Invité'};
+  NET.players=G.teams;
+  if(G.turnTeam===team&&G.state==='ai'){
+    /* l'IA remplaçante n'avait pas encore tiré : l'humain reprend
+       son tour en main */
+    G.state='aim';G.aiPlan=null;G.timer=Math.max(G.timer,15);
+  }
+  /* resynchronisation complète : même graine d'île, historique des
+     cratères, puis l'état exact de la manche en snapshot */
+  netSend({type:'ev',ev:'start',seed:mapSeed,cfg:CFG,
+    players:G.teams,youTeam:team,code:NET.code,resync:true,
+    craters:NET.craters,paused:G.paused},conn);
+  netSendSnapshot(conn);
+  banner('✅ Les '+TEAMNAME[team]+' sont de retour !',
+    'Partie resynchronisée, ils reprennent leur équipe','#7ee06b');
+  netStatus('✅ Un joueur s\'est reconnecté au salon '+NET.code+
+    ' et a repris les '+TEAMNAME[team]+' : partie resynchronisée.');
+  buildTeamHUD();updateHUD();refreshWeaponBar();
+  SFX.ding();
+}
 /* ---- hôte : un invité arrive avec le code ---- */
 function netBindGuestConn(conn){
-  conn._team=-1;conn._inMatch=false;
+  conn._team=-1;conn._inMatch=false;conn._stale=false;
+  conn._lastSeen=performance.now();
   conn.on('open',function(){
     if(NET.role!=='host')return;
+    conn._lastSeen=performance.now();
     if(inMatch()){
+      /* retour d'un invité déconnecté : il reprend son équipe et
+         la partie se resynchronise chez lui, au lieu d'un refus */
+      var reclaim=netReclaimableTeam();
+      if(reclaim>=1){netReclaimTeam(conn,reclaim);return;}
       netSend({type:'ev',ev:'reject',reason:'busy',code:NET.code},conn);
       setTimeout(function(){try{conn.close();}catch(e){}},400);
       return;
@@ -8807,48 +8987,74 @@ function netBindGuestConn(conn){
     SFX.crate();
   });
   conn.on('data',function(data){
+    conn._lastSeen=performance.now();
+    if(conn._stale){
+      /* il répond à nouveau : resynchronisation immédiate de son
+         écran (cratères + état complet), sans attendre */
+      conn._stale=false;
+      if(conn._inMatch&&inMatch()&&conn._team>=1){
+        netSend({type:'ev',ev:'craters',craters:NET.craters},conn);
+        netSendSnapshot(conn);
+        banner('✅ Les '+TEAMNAME[conn._team]+' répondent à nouveau',
+          'Partie resynchronisée','#7ee06b');
+      }
+    }
     var msg;
     try{msg=typeof data==='string'?JSON.parse(data):data;}catch(e){return;}
-    if(msg&&typeof msg==='object')netOnMessage(msg,conn._team);
+    if(msg&&typeof msg==='object')netOnMessage(msg,conn._team,conn);
   });
-  function leave(){netOnGuestLeave(conn);}
+  function leave(){netGuestGone(conn);}
   conn.on('close',leave);
   conn.on('error',leave);
 }
-function netOnGuestLeave(conn){
-  var idx=NET.conns.indexOf(conn);
-  if(idx<0)return;
-  NET.conns.splice(idx,1);
-  var team=conn._team;
-  delete NET.remoteInputs[team];
-  if(NET.role!=='host')return;
-  if(conn._inMatch&&inMatch()&&team>=1&&G.teams[team]&&
-     G.teams[team].kind==='human'){
-    /* l'invité parti est remplacé par une IA : la partie continue
-       pour tout le monde au lieu de s'arrêter net */
-    var aiNum=G.teams.filter(function(t){return t.kind==='ai';}).length+1;
-    G.teams[team]={kind:'ai',num:aiNum,label:'IA '+aiNum+' (remplaçant)',
-      diff:1};
-    NET.players=G.teams;
-    banner('🔌 Les '+TEAMNAME[team]+' ont quitté la partie',
-      'Une IA prend le relais pour cette équipe','#ffd93a');
-    buildTeamHUD();updateHUD();
-    if(G.turnTeam===team&&G.state==='aim'){
-      G.state='ai';planAI();refreshWeaponBar();
-    }
+/* surveillance des connexions, indépendante du rendu : un invité qui
+   ferme l'appli ou perd le réseau n'envoie souvent aucun événement
+   close — c'est le silence (plus de ping ni de contrôles) qui le
+   révèle. Même chose côté invité pour un hôte qui disparaît. */
+setInterval(function(){
+  var now=performance.now();
+  if(NET.role==='guest'&&NET.connected&&NET.conn&&NET.conn.open){
+    netSend({type:'ping'});
+    if(!G.paused&&!NET.reconnecting&&NET.lastHostAt&&
+       now-NET.lastHostAt>NET_SILENCE_MS)
+      netGuestLost();
     return;
   }
-  if(G.state==='menu'){
-    netCompactGuestTeams();
-    netSendLobby();
-    netStatus('👋 Un joueur a quitté le salon '+NET.code+'. Il reste '+
-      netHumanCount()+' humain'+(netHumanCount()>1?'s':'')+
-      ' — le code reste valable pour les autres.');
-  }else{
-    netCompactGuestTeams();
-    updatePlayersUI();
-  }
-}
+  if(NET.role!=='host'||!NET.connected)return;
+  /* expiration des attentes de resynchronisation : relais IA */
+  Object.keys(NET.grace).forEach(function(t){
+    if(now>=NET.grace[t]){
+      delete NET.grace[t];
+      if(inMatch())netAiTakeover(parseInt(t,10));
+    }
+  });
+  NET.conns.slice().forEach(function(c){
+    if(!c.open)return;
+    if(G.paused){
+      /* pause : les téléphones en arrière-plan suspendent leurs
+         minuteurs, ce silence-là n'est pas une déconnexion */
+      c._lastSeen=Math.max(c._lastSeen||0,now-2000);
+      return;
+    }
+    var silence=now-(c._lastSeen||now);
+    if(c._inMatch&&inMatch()){
+      if(silence>NET_STALE_MS&&!c._stale){
+        c._stale=true;
+        if(c._team>=1)
+          banner('⏳ Les '+TEAMNAME[c._team]+' ne répondent plus…',
+            'Attente de resynchronisation, la partie patiente','#ffd93a');
+      }
+      if(silence>NET_SILENCE_MS){
+        netGuestGone(c);
+        try{c.close();}catch(e){}
+      }
+    }else if(silence>NET_SILENCE_MS+3000){
+      /* salon : un fantôme ne doit pas bloquer une place */
+      netGuestGone(c);
+      try{c.close();}catch(e){}
+    }
+  });
+},1000);
 function netCreateAttempt(){
   NET.createTries++;
   var code=netMakeCode();
@@ -8922,6 +9128,9 @@ function netJoinRoom(){
   G.mode='net';NET.role='guest';NET.team=-1;NET.code=code;
   netStatus('⏳ Connexion au salon '+code+'…');
   updatePlayersUI();
+  netGuestConnect(code);
+}
+function netGuestConnect(code){
   var peer=new Peer();
   NET.peer=peer;
   netPeerCommon(peer);
@@ -8932,41 +9141,95 @@ function netJoinRoom(){
     conn.on('open',function(){
       if(NET.conn!==conn)return;
       if(NET.joinTimer){clearTimeout(NET.joinTimer);NET.joinTimer=0;}
-      NET.connected=true;
+      NET.connected=true;NET.lastHostAt=performance.now();
+      var wasReconnecting=NET.reconnecting;
+      NET.reconnecting=false;NET.reconnectTries=0;NET.resyncWarned=false;
       updatePlayersUI();
-      netStatus('✅ Connecté au salon '+code+' ! L\'hôte te donne ton équipe…');
+      netStatus(wasReconnecting?
+        ('✅ Reconnecté au salon '+code+' ! Resynchronisation de la partie…'):
+        ('✅ Connecté au salon '+code+' ! L\'hôte te donne ton équipe…'));
+      if(wasReconnecting&&inMatch())
+        banner('⏳ Reconnexion…','Resynchronisation de la partie en cours',
+          '#ffd93a',true);
       SFX.ding();
     });
     conn.on('data',function(data){
+      NET.lastHostAt=performance.now();
       var msg;
       try{msg=typeof data==='string'?JSON.parse(data):data;}catch(e){return;}
       if(msg&&typeof msg==='object')netOnMessage(msg,0);
     });
     conn.on('close',function(){
       if(NET.conn!==conn)return;
-      if(NET.started||inMatch())
-        netDisconnect('🔌 L\'hôte a fermé la partie. Retour au menu : '+
-          'tu peux créer ton propre salon ou rejoindre avec un autre code.');
-      else{
-        netCleanupPeer();updatePlayersUI();
-        netStatus('🔌 Connexion fermée par l\'hôte. Si le salon existe '+
-          'toujours, retape le code et rejoins à nouveau.');
-      }
+      if(NET.reconnecting){netScheduleReconnect();return;}
+      netGuestLost();
     });
     conn.on('error',function(){
-      if(NET.conn!==conn||NET.connected)return;
+      if(NET.conn!==conn)return;
+      if(NET.reconnecting){netScheduleReconnect();return;}
+      if(NET.connected){netGuestLost();return;}
       netCleanupPeer();updatePlayersUI();
       netStatus('❌ Connexion directe impossible avec l\'hôte (réseau '+
         'très strict ?). Réessaie, ou passe sur le même Wi-Fi que lui.');
     });
     NET.joinTimer=setTimeout(function(){
       if(NET.conn===conn&&!NET.connected){
+        if(NET.reconnecting){netScheduleReconnect();return;}
         netCleanupPeer();updatePlayersUI();
         netStatus('⏰ Pas de réponse du salon '+code+'. Vérifie le code '+
           'et que l\'hôte est toujours dans son salon, puis réessaie.');
       }
     },15000);
   });
+}
+/* la connexion avec l'hôte est tombée (ou il ne répond plus) : au
+   lieu d'une erreur et d'un retour au menu, on tente de se
+   reconnecter avec le même code pendant ~30 s ; l'hôte attend de
+   son côté et resynchronise la partie dès le retour */
+function netGuestLost(){
+  if(NET.role!=='guest'||NET.reconnecting)return;
+  var code=NET.code,wasInMatch=NET.started||inMatch();
+  if(!code||!wasInMatch){
+    netCleanupPeer();updatePlayersUI();
+    netStatus('🔌 Connexion fermée par l\'hôte. Si le salon existe '+
+      'toujours, retape le code et rejoins à nouveau.');
+    return;
+  }
+  NET.reconnecting=true;NET.reconnectTries=0;NET.connected=false;
+  banner('🔌 Connexion perdue',
+    'Resynchronisation en cours : reconnexion au salon '+code+'…',
+    '#ffd93a',true);
+  netStatus('⏳ Connexion perdue : resynchronisation en cours, '+
+    'reconnexion au salon '+code+'…');
+  netScheduleReconnect();
+}
+function netScheduleReconnect(){
+  if(NET.role!=='guest'||!NET.reconnecting)return;
+  if(NET.reconnectTimer)return; /* un réessai est déjà programmé */
+  if(NET.joinTimer){clearTimeout(NET.joinTimer);NET.joinTimer=0;}
+  NET.reconnectTries++;
+  if(NET.reconnectTries>10){
+    /* l'hôte n'est vraiment plus là : retour au menu, sans erreur
+       cryptique, le code reste retapable */
+    var code=NET.code;
+    netDisconnect('🔌 Impossible de resynchroniser avec le salon '+code+
+      ' : l\'hôte semble parti. Retour au menu : tu peux créer ton '+
+      'propre salon ou rejoindre avec un autre code.');
+    return;
+  }
+  NET.reconnectTimer=setTimeout(function(){
+    NET.reconnectTimer=0;
+    if(NET.role!=='guest'||!NET.reconnecting)return;
+    /* ancien peer/connexion hors service : on repart proprement,
+       sans toucher à la partie affichée ni au code */
+    var oldPeer=NET.peer,oldConn=NET.conn;
+    NET.peer=null;NET.conn=null;NET.connected=false;
+    if(oldConn){oldConn.onclose=null;oldConn.onerror=null;
+      try{oldConn.close();}catch(e){}}
+    if(oldPeer){oldPeer.on('error',function(){});
+      try{oldPeer.destroy();}catch(e){}}
+    netGuestConnect(NET.code);
+  },NET.reconnectTries===1?600:3000);
 }
 $('netCreateBtn').addEventListener('click',function(){
   audio();this.blur();netCreateRoom();
@@ -9003,7 +9266,12 @@ $('netCopyBtn').addEventListener('click',function(){
 });
 
 /* ---- messages ---- */
-function netOnMessage(msg,fromTeam){
+function netOnMessage(msg,fromTeam,conn){
+  if(msg.type==='ping'){
+    if(isNetHost()&&conn)netSend({type:'pong'},conn);
+    return;
+  }
+  if(msg.type==='pong'){NET.lastHostAt=performance.now();return;}
   if(msg.type==='lobby'){
     if(!isNetGuest())return;
     NET.players=Array.isArray(msg.players)?msg.players:[];
@@ -9054,7 +9322,7 @@ function netOnMessage(msg,fromTeam){
       if(G.controlled&&G.controlled.kind==='kamikaze'&&
          G.controlled.owner.team===fromTeam)kamiJump();
     }else if(msg.ev==='pauseReq'){
-      if(msg.on&&!G.paused)openPause();
+      if(msg.on&&!G.paused){openPause();NET.pausedByTeam=fromTeam;}
       else if(!msg.on&&G.paused)closePause();
     }else if(msg.ev==='rematch'){
       if(G.state==='over'||G.paused){G.paused=false;startMatch();}
@@ -9062,14 +9330,23 @@ function netOnMessage(msg,fromTeam){
     return;
   }
   if(isNetGuest()){
+    if(msg.ev==='bye'){
+      /* l'hôte ferme volontairement le salon : pas de reconnexion */
+      NET.reconnecting=false;
+      netDisconnect('🔌 L\'hôte a fermé la partie. Retour au menu : '+
+        'tu peux créer ton propre salon ou rejoindre avec un autre code.');
+      return;
+    }
     if(msg.ev==='reject'){
       var code=msg.code||NET.code;
-      netCleanupPeer();updatePlayersUI();
-      netStatus(msg.reason==='full'?
+      var rejectMsg=msg.reason==='full'?
         ('🚪 Le salon '+code+' est plein (6 équipes). Demande à l\'hôte '+
          'de libérer une place, puis rejoins avec le même code.'):
-        ('⏳ La partie du salon '+code+' a déjà commencé. Garde le code : '+
-         'rejoins avec le même dès la fin de la manche, pour la revanche.'));
+        ('⏳ La partie du salon '+code+' a déjà commencé et aucune '+
+         'équipe n\'est libre. Garde le code : rejoins avec le même '+
+         'dès la fin de la manche, pour la revanche.');
+      if(NET.started||inMatch())netDisconnect(rejectMsg);
+      else{netCleanupPeer();updatePlayersUI();netStatus(rejectMsg);}
       return;
     }
     if(msg.ev==='start'){
@@ -9078,6 +9355,34 @@ function netOnMessage(msg,fromTeam){
       if(msg.code)NET.code=msg.code;
       applyCfg(msg.cfg);
       startMatch(msg.seed);
+      if(msg.resync){
+        /* retour après déconnexion : on rejoue les cratères sur
+           l'île régénérée (idempotent), le snapshot qui suit remet
+           vers, projectiles et chrono à l'état exact de l'hôte */
+        if(Array.isArray(msg.craters))
+          msg.craters.forEach(function(c){
+            if(Array.isArray(c)&&c.length>=4)
+              crater(c[0],c[1],c[2],c[3],c[3]*.52);
+          });
+        NET.lastSnapAt=performance.now();NET.resyncWarned=false;
+        G.paused=!!msg.paused;
+        $('pauseScreen').classList.toggle('hidden',!G.paused);
+        banner('✅ Resynchronisé !',
+          'Tu reprends les '+TEAMNAME[NET.team]+', la partie continue',
+          TEAMCSS[NET.team],true);
+        netStatus('✅ Resynchronisé avec le salon '+NET.code+
+          ' : tu reprends les '+TEAMNAME[NET.team]+'.');
+      }
+      return;
+    }
+    if(msg.ev==='craters'){
+      /* reprise après un silence : les cratères manqués sont rejoués
+         (les réappliquer ne change rien, le bol est un minimum) */
+      if(NET.started&&Array.isArray(msg.craters))
+        msg.craters.forEach(function(c){
+          if(Array.isArray(c)&&c.length>=4)
+            crater(c[0],c[1],c[2],c[3],c[3]*.52);
+        });
       return;
     }
     if(!NET.started)return; /* en attente dans le salon : rien d'autre */
@@ -9114,9 +9419,9 @@ function netOnMessage(msg,fromTeam){
 }
 
 /* ---- état envoyé par l'hôte ---- */
-function netSendSnapshot(){
+function netSendSnapshot(onlyConn){
   var snap={
-    type:'snap',state:G.state,turnTeam:G.turnTeam,
+    type:'snap',state:G.state,turnTeam:G.turnTeam,paused:G.paused?1:0,
     activeIdx:Math.max(0,worms.indexOf(G.active)),
     timer:G.state==='retreat'?G.retreatT:G.timer,wind:G.wind,weapon:G.weapon,shotsLeft:G.shotsLeft,
     power:G.power,fuel:G.fuel,water:WATER_Y,turnCount:G.turnCount,
@@ -9147,7 +9452,8 @@ function netSendSnapshot(){
     props:props.slice(0,G.propBaseCount).map(function(p){
       return p.alive?'1':'0';}).join('')
   };
-  netSend(snap,null,true); /* seuls les joueurs de cette manche */
+  if(onlyConn)netSend(snap,onlyConn);
+  else netSend(snap,null,true); /* seuls les joueurs de cette manche */
 }
 function guestProjMesh(kind){
   var mesh;
@@ -9195,7 +9501,13 @@ function guestProjMesh(kind){
   return mesh;
 }
 function netApplySnapshot(snap){
-  NET.lastSnapAt=performance.now();
+  NET.lastSnapAt=performance.now();NET.resyncWarned=false;
+  if(typeof snap.paused==='number'&&!!snap.paused!==G.paused){
+    G.paused=!!snap.paused;
+    $('pauseScreen').classList.toggle('hidden',!G.paused);
+    if(!G.paused)clock.getDelta();
+    keys={};held={};resetStick();
+  }
   var prevState=G.state,prevTurn=G.turnTeam,prevWeapon=G.weapon;
   var prevTurnCount=G.turnCount;
   var prevActive=G.active;
@@ -9402,10 +9714,20 @@ function netApplySnapshot(snap){
 }
 /* ---- côté invité : prédiction locale + interpolation ---- */
 function guestFrame(dt,t){
-  if(!G.paused&&G.state!=='over'&&NET.lastSnapAt&&
-     performance.now()-NET.lastSnapAt>7000){
-    netDisconnect('🔌 Plus de nouvelles de l\'hôte depuis 7 s : partie interrompue. Retour au menu, les parties même écran, humains et IA au choix, restent disponibles.');
-    return;
+  /* plus de nouvelles de l'hôte : on attend la resynchronisation
+     au lieu de couper la partie — d'abord un avertissement, puis
+     la reconnexion automatique avec le même code */
+  if(!G.paused&&G.state!=='over'&&NET.lastSnapAt&&!NET.reconnecting){
+    var snapSilence=performance.now()-NET.lastSnapAt;
+    if(snapSilence>NET_STALE_MS&&!NET.resyncWarned){
+      NET.resyncWarned=true;
+      banner('⏳ Plus de nouvelles de l\'hôte…',
+        'Attente de resynchronisation de la partie','#ffd93a',true);
+    }
+    if(snapSilence>NET_SILENCE_MS){
+      netGuestLost();
+      return;
+    }
   }
   var w=G.active,moveIn=0,jetIn=false;
   var shift=keys.ShiftLeft||keys.ShiftRight;
@@ -9802,6 +10124,7 @@ function openPause(){
   exitMouseCam(); /* jamais de curseur masqué sur un écran de boutons */
   if(isNetGuest()){netSend({type:'ev',ev:'pauseReq',on:true});return;}
   G.paused=true;
+  if(isNetHost())NET.pausedByTeam=0;
   netQueueEvent({ev:'pause',on:true});
   keys={};held={};resetStick();
   Array.prototype.forEach.call(document.querySelectorAll('.btn.held'),function(b){b.classList.remove('held');});
@@ -9812,7 +10135,7 @@ function openPause(){
 function closePause(){
   if(isNetGuest()){netSend({type:'ev',ev:'pauseReq',on:false});return;}
   if(!G.paused)return;
-  G.paused=false;
+  G.paused=false;NET.pausedByTeam=-1;
   netQueueEvent({ev:'pause',on:false});
   $('pauseScreen').classList.add('hidden');
   $('settingsScreen').classList.add('hidden');
@@ -10332,8 +10655,15 @@ function frame(){
       }
     }
     if(G.state==='ai')updateAI(dt);
-    if(G.state==='retreat'&&isAITurn())updateAIRetreat(dt);
-    if(G.state==='aim'||G.state==='ai'){
+    /* fuite : IA, ou invité déconnecté en attente de resync (son ver
+       ne doit pas rester planté sur sa dynamite pendant l'attente) */
+    if(G.state==='retreat'&&(isAITurn()||netWaitingFor(G.turnTeam)))
+      updateAIRetreat(dt);
+    if((G.state==='aim'||G.state==='ai')&&netWaitingFor(G.turnTeam)){
+      /* attente de resynchronisation de l'invité dont c'est le tour :
+         le chrono est gelé, il ne perd pas son tour en décrochant */
+      hudT-=dt;if(hudT<=0){hudT=.25;updateHUD();}
+    }else if(G.state==='aim'||G.state==='ai'){
       if(G.dropQueue>0&&CFG.drops>0){
         G.dropPendingT-=dt;
         if(G.dropPendingT<=0){
@@ -10518,7 +10848,10 @@ window.__W3D={
     var p=w.profile||{};
     return {name:w.name,team:w.team,acc:p.acc,expr:p.expr,special:p.special,
       size:Math.round(p.size*100)/100,bulk:Math.round(p.bulk*100)/100};});},
-  splitWorm:splitWorm,kissTarget:kissTarget,fireLipstick:fireLipstick,
+  splitWorm:splitWorm,axeHit:axeHit,NET:function(){return NET;},
+  netGuestGone:netGuestGone,netAiTakeover:netAiTakeover,
+  netWaitingFor:netWaitingFor,netReclaimableTeam:netReclaimableTeam,
+  kissTarget:kissTarget,fireLipstick:fireLipstick,
   fireGrapple:fireGrapple,sweepSegment:sweepSegment,
   resolveWormCollisions:resolveWormCollisions,moveWorm:moveWorm,
   getH:getH,aimHit:aimHit,teamAlive:teamAlive,

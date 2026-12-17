@@ -9,7 +9,7 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 ## Modes
 
 - **Multi-joueurs local configurable** : 1 à 4 joueurs humains et 0 à 4 joueurs artificiels (IA), jusqu'à 6 équipes au total sur la même partie, chacun son équipe de vers, tour par tour sur le même écran. Solo contre l'IA (trois difficultés), duel entre humains, mêlée humains + IA, tout est possible depuis la config de partie.
-- **En ligne par code unique** : l'hôte crée la partie et obtient un seul code court de 6 caractères ; tout le monde rejoint en tapant ce même code, jusqu'à 6 équipes, IA en complément au choix de l'hôte. Salon avec présence et équipes, code valable pour les revanches, et si un invité part en pleine partie une IA prend son relais. Connexion pair-à-pair WebRTC via PeerJS (mise en relation et relais inclus).
+- **En ligne par code unique** : l'hôte crée la partie et obtient un seul code court de 6 caractères ; tout le monde rejoint en tapant ce même code, jusqu'à 6 équipes, IA en complément au choix de l'hôte. Salon avec présence et équipes, code valable pour les revanches, si un invité se déconnecte, le chrono de son tour gèle 15 s le temps qu'il se reconnecte avec le même code et resynchronise la partie, sinon une IA prend son relais et l'équipe reste reprenable avec le code. Connexion pair-à-pair WebRTC via PeerJS (mise en relation et relais inclus).
 
 ## Ce qu'il y a dedans
 
@@ -34,7 +34,7 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 
 ## Arsenal
 
-Bazooka sensible au vent, grenade rebondissante, fusil à mire laser, dynamite, Uzi, minigun, flash-ball (1 point de dégât, mais il rameute 10 CRS qui matraquent la cible en groupe, 3 fois, 22 points de vie par coup de matraque), bombe à grappes, mine de proximité, frappe aérienne à visée au marqueur, Grenade Sainte, Super Mouton volant, banane boomerang, rayon anti-gravité, mouton kamikaze téléguidé, pluie de godasses, solo de basse vibratoire, appel d'agents en lunettes noires, jetpack, hache qui coupe un ver en deux moitiés jouables, rouge à lèvres qui recrute un ennemi d'un bisou (largages uniquement), grappin pour tirer vers soi un ver, un objet ou un bonus, et « Appelle ta mère » : le ver sort son téléphone en pleurant, sa mère débarque, une fois et demie plus grande, carré blanc à la main, et met une claque du revers de la main au ver visé, qui décolle à vitesse ×10 hors de la carte.
+Bazooka sensible au vent, grenade rebondissante, fusil à mire laser, dynamite, Uzi, minigun, flash-ball (1 point de dégât, mais il rameute 10 CRS qui matraquent la cible en groupe, 3 fois, 22 points de vie par coup de matraque), bombe à grappes, mine de proximité, frappe aérienne à visée au marqueur, Grenade Sainte, Super Mouton volant, banane boomerang, rayon anti-gravité, mouton kamikaze téléguidé, pluie de godasses, solo de basse vibratoire, appel d'agents en lunettes noires, jetpack, hache qui coupe un ver, ennemi ou de sa propre équipe, en deux moitiés jouables, rouge à lèvres qui recrute un ennemi d'un bisou (largages uniquement), grappin pour tirer vers soi un ver, un objet ou un bonus, et « Appelle ta mère » : le ver sort son téléphone en pleurant, sa mère débarque, une fois et demie plus grande, carré blanc à la main, et met une claque du revers de la main au ver visé, qui décolle à vitesse ×10 hors de la carte.
 
 ## Contrôles
 

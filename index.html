@@ -295,6 +295,17 @@
   #pauseScreen{z-index:11}
   #settingsScreen{z-index:12}
   .menuBtns .opt{width:100%;margin-top:10px;min-height:52px}
+  /* ---------- don Ko-fi : discret, menu et fin de partie uniquement ---------- */
+  .kofiRow{margin-top:12px;text-align:center}
+  .kofiBtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    min-height:44px;max-width:100%;padding:8px 18px;border-radius:999px;
+    border:1.5px solid rgba(255,176,58,.45);background:rgba(255,176,58,.1);
+    color:#ffe3b3;font-size:13.5px;font-weight:800;line-height:1.25;
+    text-decoration:none;transition:background .12s,border-color .12s,transform .08s}
+  .kofiBtn:hover{background:rgba(255,176,58,.2);border-color:rgba(255,176,58,.7)}
+  .kofiBtn:active{transform:scale(.97)}
+  .kofiBtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .kofiBtn small{font-weight:700;color:#cfe6c8}
   .setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;
     border-bottom:1px solid rgba(255,255,255,.13);text-align:left}
   .setRow:last-of-type{border-bottom:none}
@@ -669,6 +680,7 @@
     </details>
     <button class="bigBtn" id="btnStart">▶ &nbsp;À L'ATTAQUE&nbsp;!</button>
     <div class="menuBtns"><button class="opt" id="btnMenuSettings">⚙️ Paramètres</button></div>
+    <div class="kofiRow"><a class="kofiBtn" href="https://ko-fi.com/nyxover" target="_blank" rel="noopener noreferrer">☕ Soutenir le jeu <small>· Ko-fi</small></a></div>
     <div class="keys">
       🕹️ Petit <b>stick analogique</b> : ◀ ▶ tourner, ▲ ▼ avancer / reculer — pousse doucement pour bouger au millimètre, à fond pour sprinter &nbsp;<b>⤒</b> sauter<br>
       🎚️ <b>Barre d'élévation</b> à droite : glisse le doigt pour régler l'angle au degré près (↗ ↘ tap = 1°, maintien = défilement) &nbsp;·&nbsp; maintiens <b>TIRER</b> pour charger<br>
@@ -705,6 +717,7 @@
     <div id="awards"></div>
     <button class="bigBtn" id="btnAgain">↻ &nbsp;REVANCHE</button>
     <button class="opt" id="btnMenu" style="margin-top:10px;width:100%">Changer les joueurs / le mode</button>
+    <div class="kofiRow"><a class="kofiBtn" href="https://ko-fi.com/nyxover" target="_blank" rel="noopener noreferrer">☕ Soutenir le jeu <small>· Ko-fi</small></a></div>
   </div>
 </div>
 

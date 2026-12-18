@@ -45,3 +45,7 @@ Bazooka sensible au vent, grenade rebondissante, fusil à mire laser, dynamite, 
 ## Sauvegarde
 
 Ce dépôt est la sauvegarde du jeu développé avec Muse. Le fichier `index.html` est l'export complet et autonome de la version jouable.
+
+## Soutien
+
+☕ Soutenir le projet : https://ko-fi.com/nyxover

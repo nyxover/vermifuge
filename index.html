@@ -543,6 +543,12 @@
   @media(prefers-reduced-motion:reduce){
     .card,.btn,.opt,#banner,#speech,#stickKnob,#mouseCamHint{transition:none}
   }
+  #padPrompt{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
+    transform:translateX(-50%);z-index:30;background:rgba(10,16,28,.82);color:#eaf4ff;
+    border:1px solid rgba(138,198,255,.55);border-radius:999px;padding:7px 16px;
+    font-size:14px;font-weight:700;pointer-events:none;white-space:nowrap;
+    max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+  .padFocus{outline:3px solid #8ac6ff!important;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -559,6 +565,7 @@
   <canvas id="minimap" width="152" height="152"></canvas>
 </div>
 
+<div id="padPrompt" class="hidden"></div>
 <div id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
 <div id="speech" aria-live="polite"></div>
 <div id="dlssBadge" class="hidden"><span id="badgeDlss" class="hidden">DLSS 5<small>fake · frames inventées ×4</small></span><span id="badgeCine" class="hidden">CINÉMATIQUE<small id="badgeCineSub">Pixar × Unreal · pleine résolution</small></span></div>
@@ -609,7 +616,7 @@
 <div class="screen" id="menu">
   <div class="card">
     <h1>VERMIFUGE</h1>
-    <p>Jusqu'à six équipes de vers, humaines et artificielles mélangées, une île qui vole en éclats, et un bazooka. 🗺️ Chaque partie génère une nouvelle île procédurale. Les largages parachutés pleuvent plus fort : Grenade Sainte, Super Mouton, minigun, flash-ball qui rameute 10 CRS, hache qui coupe un ver en deux, et même « Appelle ta mère »… Attention, des mines — vraies et factices — sont déjà semées sur l'île, et la mort subite guette les parties trop longues&nbsp;!</p>
+    <p>Jusqu'à six équipes de vers, humaines et artificielles mélangées, une île qui vole en éclats, et un bazooka. 🗺️ Chaque partie génère une nouvelle île procédurale. Les largages parachutés pleuvent plus fort : Grenade Sainte, Super Mouton, minigun, flash-ball qui rameute 10 CRS, hache qui coupe un ver en deux, PowerMecha pilotable 10 secondes, et même « Appelle ta mère »… Attention, des mines — vraies et factices — sont déjà semées sur l'île, et la mort subite guette les parties trop longues&nbsp;!</p>
     <div class="rowLabel">Joueurs</div>
     <div class="playersGrid" id="playersGrid">
       <div class="playerCard" id="humansCard"><div class="cfgLab">👤 Humains<small id="humansSub">même écran, à tour de rôle</small></div>
@@ -695,6 +702,7 @@
       👥 <b>Joueurs</b> : 1 à 4 humains sur le même écran et 0 à 4 IA (6 équipes max), chacune sa couleur, ses vers et, pour les IA, sa difficulté. Les tours tournent entre toutes les équipes, la dernière debout gagne<br>
       🌐 <b>En ligne</b> : l'hôte crée la partie, donne son code unique, et tout le monde rejoint avec ce même code (jusqu'à 6 équipes, IA en complément)<br>
       🪂 Ramasse les largages d'armes · menu des armes repliable (bouton ou <b>M</b>) · en fin de partie, l'eau monte&nbsp;!<br>
+      🤖 <b>PowerMecha</b> (largage) : poing en l'air, un mécha aléatoire (Gundam, Evangelion, Megazord ou armure D.Va) tombe du ciel et tu le pilotes <b>10 secondes</b> : stick/ZQSD pour marcher en écrasant le terrain, <b>TIRER</b> pour son arme, <b>Espace</b> jet limité, puis éjection en confettis<br>
       🔥 <b>Minigun</b> : rafale de 24 balles, ça arrose · 📞 <b>Appelle ta mère</b> (largage) : vise un ver ennemi, sors le téléphone en pleurant, et maman vient lui mettre une claque du revers de la main, vitesse ×10, direction la sortie de la carte&nbsp;!<br>
       🧨💥 <b>Dynamite ou mine posée</b> : tu gardes le contrôle <b>3 secondes pour fuir</b> (stick, saut et jetpack) avant la fin de ton tour<br>
       👮 <b>Flash-ball</b> : 1 PV de dégâts à l'impact… mais <b>10 CRS</b> débarquent et matraquent la cible en groupe, <b>3 volées de 22 PV</b><br>
@@ -704,7 +712,8 @@
       🪱 <b>Vers polymorphes</b> : dans chaque équipe, taille, corpulence, accessoire (lunettes, moustache, bandana, bonnet…) et expression différents pour chaque ver, tirés à chaque partie — et un <b>ahuri</b> par équipe, gros yeux globuleux et énorme museau brillant, qui regarde de travers<br>
       🏆 En fin de partie, <b>palmarès</b> aux titres tirés au sort : joueur le plus con, le plus d'extrême droite, le plus précis, le plus bourré… chaque ligne aux couleurs du coupable. Les vers causent (voix pitchées mais humaines) en début et fin de tour, et les armes gigotent quand on marche avec — le mouton surtout. 🐑<br>
       Clavier : <b>ZQSD</b> ou <b>← ↑ ↓ →</b> bouger, <b>Espace</b> sauter / jetpack, <b>R</b>/<b>F</b> viser, <b>C</b> vue FPS,
-      <b>1</b>–<b>0</b> armes, <b>V</b> zoom mire, <b>H</b> recentrer la caméra, <b>Entrée</b> tirer (maintenir), <b>double-clic</b> caméra souris, <b>Échap</b> pause (ou sortie caméra souris)
+      <b>1</b>–<b>0</b> armes, <b>V</b> zoom mire, <b>H</b> recentrer la caméra, <b>Entrée</b> tirer (maintenir), <b>double-clic</b> caméra souris, <b>Échap</b> pause (ou sortie caméra souris)<br>
+      <span id="padHelpLine">🎮 <b>Manette Xbox</b> : Stick gauche bouger / piloter le PowerMecha · Stick droit caméra · <b>A</b> tirer (maintenir = charger) · <b>B</b> sauter · <b>X</b> jetpack · <b>Y</b> vue FPS · <b>LB/RB</b> changer d'arme · <b>LT</b> zoom mire · <b>RT</b> tirer · <b>Start</b> pause · <b>Select</b> recentrer la caméra · Croix menus et visée fine — PlayStation et Switch détectées automatiquement, les boutons affichés suivent ta manette</span>
     </div>
   </div>
 </div>
@@ -989,6 +998,7 @@ var SFX={
   dud:function(){tone(190,120,.09,'square',.1);
     noiseBurst(.3,.12,680,.15,.11);SFX.fart(.16);},
   flashball:function(){noiseBurst(.16,.42,1800);tone(220,70,.18,'triangle',.2);},
+  mechaStep:function(){noiseBurst(.14,.34,240);tone(72,38,.16,'sine',.34);},
   baton:function(){for(var i=0;i<5;i++)(function(k){
     setTimeout(function(){noiseBurst(.07,.34,900);tone(150,65,.09,'triangle',.22);},k*42);})(i);},
   siren:function(){for(var i=0;i<3;i++)(function(k){
@@ -1085,23 +1095,24 @@ var WEAPONS=[
   {id:'mother',icon:'📞',name:'Maman',ammo:0,type:'instant',radius:0,dmg:0,wind:0},
   {id:'axe',icon:'🪓',name:'Hache',ammo:0,type:'charge',radius:0,dmg:34,wind:.15},
   {id:'lipstick',icon:'💄',name:'Bisou',ammo:0,type:'instant',radius:0,dmg:0,wind:0},
-  {id:'grapple',icon:'🪝',name:'Grappin',ammo:2,type:'instant',radius:0,dmg:0,wind:0}
+  {id:'grapple',icon:'🪝',name:'Grappin',ammo:2,type:'instant',radius:0,dmg:0,wind:0},
+  {id:'powermecha',icon:'🤖',name:'PowerMecha',ammo:0,type:'instant',radius:0,dmg:0,wind:0}
 ];
 /* contenu possible des largages : [arme, quantité, poids] */
 var DROP_TABLE=[
   ['holy',1,3],['sheep',1,3],['banana',1,2],['gravray',1,2],['kamikaze',1,2],
   ['shoes',1,2],['bass',1,2],['agents',1,2],['strike',1,2],['dynamite',1,2],['cluster',2,3],['mine',2,2],
   ['uzi',2,3],['grenade',3,3],['axe',1,2],['lipstick',1,2],['grapple',1,2],
-  ['minigun',1,2],['mother',1,2],['flashball',1,2]
+  ['minigun',1,2],['mother',1,2],['flashball',1,2],['powermecha',1,2]
 ];
 var DROP_LABEL={holy:'Grenade Sainte',sheep:'Super Mouton',banana:'Banane boomerang',
   gravray:'Rayon anti-gravité',kamikaze:'Mouton kamikaze',shoes:'Pluie de godasses',
   strike:'Frappe aérienne',dynamite:'Dynamite',cluster:'Bombe Grappe',mine:'Mine',
   uzi:'Uzi',grenade:'Grenades',bass:'Solo de basse',agents:'Appel d\'agents',axe:'Hache',lipstick:'Rouge à lèvres',grapple:'Grappin',
-  minigun:'Minigun',mother:'Appelle ta mère',flashball:'Flash-ball CRS'};
+  minigun:'Minigun',mother:'Appelle ta mère',flashball:'Flash-ball CRS',powermecha:'PowerMecha'};
 function weaponDef(id){return WEAPONS.filter(function(w){return w.id===id;})[0];}
 function makeAmmo(n){
-  function one(){return {grenade:6,dynamite:2,uzi:4,minigun:2,flashball:1,cluster:3,mine:3,strike:1,holy:0,sheep:0,banana:0,gravray:0,kamikaze:0,shoes:0,bass:0,agents:0,mother:0,axe:0,lipstick:0,grapple:2};}
+  function one(){return {grenade:6,dynamite:2,uzi:4,minigun:2,flashball:1,cluster:3,mine:3,strike:1,holy:0,sheep:0,banana:0,gravray:0,kamikaze:0,shoes:0,bass:0,agents:0,mother:0,axe:0,lipstick:0,grapple:2,powermecha:0};}
   var out=[];for(var i=0;i<(n||2);i++)out.push(one());
   return out;
 }
@@ -1200,7 +1211,7 @@ function wormsPerTeam(n){
 function newStats(){
   return {dmg:0,taken:0,kills:0,teamKills:0,shots:0,hits:0,self:0,friendly:0,
     deaths:0,water:0,falls:0,rag:0,wobble:0,right:0,maxX:-999,dist:0,
-    crates:0,turns:0,maxHit:0,motherCalls:0,slapped:0,splits:0};
+    crates:0,turns:0,maxHit:0,motherCalls:0,slapped:0,splits:0,mechas:0};
 }
 function pickOne(arr){return arr[Math.floor(Math.random()*arr.length)];}
 function shuffled(arr){
@@ -1305,6 +1316,10 @@ function computeAwards(){
   if(splitB&&splitB.score>=1)extras.push(row('🪓',
     ["Boucher-charcutier","Il coupe les vers en deux"],splitB,
     splitB.score+" ver(s) coupé(s) en deux"));
+  var mechaB=best(function(w){return w.stats.mechas||0;});
+  if(mechaB&&mechaB.score>=1)extras.push(row('🤖',
+    ["Pilote de mécha","Il a levé le poing, le ciel a répondu","Otaku certifié"],mechaB,
+    mechaB.score+" PowerMecha piloté(s)"));
   var intact=best(function(w){return w.hp;},
     function(w){return w.alive&&w.stats.taken===0&&w.stats.turns>=1;});
   if(intact)extras.push(row('✨',
@@ -1372,7 +1387,11 @@ var LINES={
   kill:["Et un de moins !","Désolé. Enfin, non.","C'est qui le patron ?",
     "Repose en paix, camarade."],
   water:["Je sais pas nager !","Glou glou…","L'eau est froide !"],
-  win:["On est les champions !","La coupe à la maison !","Trop facile !"]
+  win:["On est les champions !","La coupe à la maison !","Trop facile !"],
+  mecha:["POWERMECHA, À MOI !","Poing en l'air, mécha en approche !",
+    "C'est l'heure de la transformation !","Je suis le héros de cet anime !"],
+  mechaOut:["10 secondes, c'était court !","Je reviendrai, mécha !",
+    "Atterrissage… presque gracieux !"]
 };
 var frVoices=[],frVoice=null;
 function voiceScore(v){
@@ -3879,6 +3898,32 @@ function makeWormMesh(team,idx,prof){
     w.position.set(.08,.34,.48);w.rotation.set(-.35,.25,-.18);
     aim.add(w);weapons.mother=w;
   })();
+  (function(){ /* PowerMecha : mini robot tenu à bout de bras, poing levé */
+    var w=new THREE.Group();
+    var bodyM=new THREE.Mesh(new THREE.BoxGeometry(.42,.55,.34),
+      new THREE.MeshStandardMaterial({color:0xf2f2f0,roughness:.4,metalness:.35}));
+    bodyM.position.set(0,.32,.5);bodyM.castShadow=true;w.add(bodyM);
+    var chest=new THREE.Mesh(new THREE.BoxGeometry(.3,.26,.1),
+      new THREE.MeshStandardMaterial({color:0xe23b2e,roughness:.4,metalness:.3}));
+    chest.position.set(0,.4,.7);w.add(chest);
+    var headM=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),
+      new THREE.MeshStandardMaterial({color:0xf2f2f0,roughness:.4,metalness:.35}));
+    headM.position.set(0,.78,.5);w.add(headM);
+    [-1,1].forEach(function(sd){
+      var fin=new THREE.Mesh(new THREE.BoxGeometry(.05,.34,.08),
+        new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.3,metalness:.7}));
+      fin.position.set(sd*.13,1.02,.62);fin.rotation.z=sd*-.6;w.add(fin);
+      var armM=new THREE.Mesh(new THREE.BoxGeometry(.13,.5,.13),
+        new THREE.MeshStandardMaterial({color:0x2e5fd8,roughness:.45,metalness:.3}));
+      armM.position.set(sd*.32,sd>0?.85:.35,.5);
+      if(sd>0)armM.rotation.z=-.25;
+      w.add(armM);
+      var legM=new THREE.Mesh(new THREE.BoxGeometry(.15,.42,.16),
+        new THREE.MeshStandardMaterial({color:0x2e5fd8,roughness:.45,metalness:.3}));
+      legM.position.set(sd*.13,-.14,.5);w.add(legM);
+    });
+    aim.add(w);weapons.powermecha=w;
+  })();
   return {group:g,aim:aim,weapons:weapons,body:body,bodyGroup:bg,head:head,eyeGroups:eyeGroups,
     pupils:pupils,brows:brows,mouth:mouth,mouthOpen:mouthOpen,tail:tail,arms:arms,
     helmet:helmetGroup,profile:prof,accessory:accessory};
@@ -4100,6 +4145,9 @@ function animateHeldWeapon(w,dt,now,moving,moveAmt){
         spawnP(w.pos.x+fwdX*.9,w.pos.y+2.2,w.pos.z+fwdZ*.9,
           rand(-.4,.4),rand(.4,1.1),rand(-.4,.4),.6,1,.5,.7,-3);
       break;
+    case 'powermecha':
+      py=Math.abs(Math.sin(ph*1.6))*.22*amp;rz=Math.sin(ph*.8)*.3*amp;
+      ry=Math.sin(now*2.2)*.35;break;
     case 'gravray':
       py=Math.sin(now*3.2)*.05;rz=Math.sin(ph*.5)*.05*amp;
       if(g.userData.orb){
@@ -4255,13 +4303,13 @@ laser.frustumCulled=false;laser.visible=false;scene.add(laser);
 
 /* ================= État du jeu ================= */
 var G={
-  state:'menu', /* menu | aim | ai | retreat | catastrophe | flight | settle | over */
+  state:'menu', /* menu | aim | ai | retreat | catastrophe | flight | settle | mecha | over */
   mode:'local',paused:false,zoom:false,
   teams:buildTeams(),turnTeam:0,active:null,
   timer:45,wind:0,weapon:'bazooka',
   ammo:makeAmmo(2),
   charging:false,power:0,shotsLeft:1,
-  settleT:0,turnCount:0,aiPlan:null,aiT:0,controlled:null,fuel:100,
+  settleT:0,turnCount:0,aiPlan:null,aiT:0,controlled:null,fuel:100,mecha:null,
   /* fuite après dynamite/mine : 3 s de contrôle pour s'éloigner */
   retreatT:0,retreatFrom:null,retreatKind:null,
   /* mort subite : PV initiaux par équipe, déclenchement et récidives */
@@ -4449,12 +4497,17 @@ function updateHUD(){
   var wtxt=Math.abs(G.wind)<.6?'Vent calme':
     ('Vent '+(G.wind>0?'→':'←')+' '+'●'.repeat(Math.min(5,Math.ceil(Math.abs(G.wind)/2))));
   if(G.suddenDeath)wtxt+=' · ☠️ Mort subite';
-  var shownTimer=G.state==='retreat'?G.retreatT:G.timer;
+  var shownTimer=G.state==='retreat'?G.retreatT:
+    (G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'?G.mecha.phaseT:G.timer);
   $('windLabel').innerHTML=wtxt+' · <span id="timer">'+Math.max(0,Math.ceil(shownTimer))+'</span>s';
   var t=$('timer');if(t)t.className=shownTimer<=10?'low':'';
   if(G.active&&G.state!=='menu'&&G.state!=='over'){
     var who=turnPrefix(' : ');
-    $('turnLabel').textContent=G.state==='retreat'?
+    $('turnLabel').textContent=(G.state==='mecha'&&G.mecha)?
+      (MECHA_DEFS[G.mecha.mech].icon+' '+G.active.name+' pilote le '+
+       MECHA_DEFS[G.mecha.mech].label+
+       (G.mecha.phase==='pilot'?' · '+Math.max(0,G.mecha.phaseT).toFixed(1)+' s':'')):
+      G.state==='retreat'?
       ('🏃 Fuis, '+G.active.name+' ! '+Math.max(0,G.retreatT).toFixed(1)+' s'):
       (G.state==='catastrophe'?'☠️ Mort subite !':
       (who+G.active.name+' · '+TEAMNAME[G.turnTeam]));
@@ -4569,6 +4622,8 @@ function selectWeapon(id,remote){
     banner('🔥 Minigun','24 balles en rafale : vise bien, ça arrose !','#ffb03a',true);
   if(id==='flashball'&&!remote)
     banner('👮 Flash-ball','1 PV à l\'impact… puis 10 CRS matraquent en groupe, 3 × 22 PV !','#8ac6ff',true);
+  if(id==='powermecha'&&!remote)
+    banner('🤖 PowerMecha','Poing en l\'air : un mécha aléatoire tombe du ciel, tu le pilotes 10 secondes !','#8ac6ff',true);
   if(id==='axe'&&!remote)
     banner('🪓 Hache','Coupe un ver en deux moitiés jouables — ennemi, allié de ta propre équipe, ou toi-même !','#ffd93a',true);
   if(!wepCollapsed){wepCollapsed=true;applyWepCollapse();}
@@ -4586,31 +4641,34 @@ function refreshWeaponBar(){
   var canRetreat=G.state==='retreat'&&isHumanTurn()&&!G.paused&&
     G.active&&G.active.alive&&!G.active.ragdoll;
   var ctl=controlledHuman()&&G.state==='flight'&&!G.paused;
+  var mechaCtl=G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&
+    isHumanTurn()&&!G.paused;
   var kamiCtl=ctl&&G.controlled.kind==='kamikaze';
-  $('btnFire').disabled=!(canControl||ctl);
-  $('btnFire').textContent=canRetreat?'🏃 FUIR !':(ctl?'💥 BOUM !':
+  $('btnFire').disabled=!(canControl||ctl||mechaCtl);
+  $('btnFire').textContent=mechaCtl?'🔥 FEU !':(canRetreat?'🏃 FUIR !':(ctl?'💥 BOUM !':
     (G.weapon==='strike'&&canControl?'✈️ FRAPPER':
     (G.weapon==='lipstick'&&canControl?'💋 BISOU':
-    (G.weapon==='mother'&&canControl?'📞 MAMAN !':'TIRER'))));
-  $('btnFire').style.fontSize=((G.weapon==='strike'||G.weapon==='lipstick'||G.weapon==='mother')&&canControl)||canRetreat?'14px':'';
+    (G.weapon==='mother'&&canControl?'📞 MAMAN !':
+    (G.weapon==='powermecha'&&canControl?'✊ POWER !':'TIRER'))))));
+  $('btnFire').style.fontSize=((G.weapon==='strike'||G.weapon==='lipstick'||G.weapon==='mother'||G.weapon==='powermecha')&&canControl)||canRetreat?'14px':'';
   ['btnPitchUp','btnPitchDown'].forEach(function(id){
-    $(id).disabled=!(canControl||ctl);});
-  var canPitchBar=canControl&&G.weapon!=='strike'&&G.weapon!=='lipstick';
+    $(id).disabled=!(canControl||ctl||mechaCtl);});
+  var canPitchBar=(canControl&&G.weapon!=='strike'&&G.weapon!=='lipstick')||mechaCtl;
   $('pitchBar').classList.toggle('disabled',!canPitchBar);
   $('fpsBtn').classList.toggle('held',!!G.fps);
-  $('stick').classList.toggle('disabled',!(canControl||ctl||canRetreat));
-  if(!(canControl||ctl||canRetreat)&&stick.active)resetStick();
+  $('stick').classList.toggle('disabled',!(canControl||ctl||canRetreat||mechaCtl));
+  if(!(canControl||ctl||canRetreat||mechaCtl)&&stick.active)resetStick();
   if(!canControl&&!wepCollapsed){wepCollapsed=true;applyWepCollapse();}
   var targetingStrike=canControl&&G.weapon==='strike';
-  $('btnJump').disabled=!((canControl&&!targetingStrike)||kamiCtl||canRetreat);
-  $('btnJet').disabled=!((canControl&&!targetingStrike)||canRetreat);
+  $('btnJump').disabled=!((canControl&&!targetingStrike)||kamiCtl||canRetreat||mechaCtl);
+  $('btnJet').disabled=!((canControl&&!targetingStrike)||canRetreat||mechaCtl);
   updatePitchBar();
   $('fuelFill').style.width=clamp(G.fuel,0,100)+'%';
   var zoomBtn=$('btnZoom');
   zoomBtn.classList.toggle('hidden',!(canControl&&G.weapon==='shotgun'));
   zoomBtn.classList.toggle('held',!!G.zoom);
   updateWepToggle();
-  if(!canControl&&!ctl&&!canRetreat){held={};Array.prototype.forEach.call(document.querySelectorAll('.btn.held'),function(b){b.classList.remove('held');});}
+  if(!canControl&&!ctl&&!canRetreat&&!mechaCtl){held={};Array.prototype.forEach.call(document.querySelectorAll('.btn.held'),function(b){b.classList.remove('held');});}
 }
 
 /* ================= Déroulement ================= */
@@ -4625,7 +4683,8 @@ function startMatch(seedOpt){
   cineMaterialPass(SET.cine);applyCineLook(SET.cine);
   G.propBaseCount=props.length;
   projectiles.forEach(function(p){cleanupSequenceMeshes(p);scene.remove(p.mesh);if(p.cable)scene.remove(p.cable);});
-  projectiles=[];
+  projectiles=[];G.mecha=null;
+  worms.forEach(function(w){w.inMecha=false;w.poseT=0;});
   clearDebris();
   scatterInitialMines(); /* mines vraies + factices déjà sur le terrain */
   G.ammo=makeAmmo(teamCount());
@@ -5259,6 +5318,7 @@ function fire(power){
   if(id==='uzi'){fireUzi(w);return;}
   if(id==='minigun'){fireMinigun(w);return;}
   if(id==='mother'){fireMother(w);return;}
+  if(id==='powermecha'){firePowerMecha(w);return;}
   if(id==='dynamite'){dropDynamite(w);return;}
   if(id==='mine'){dropMine(w);return;}
   if(id==='strike'){
@@ -6451,6 +6511,579 @@ function updateMotherVisual(p,dt,guest){
   }else if(tgt)p.pos.copy(tgt.pos);
 }
 
+/* ================= PowerMecha =================
+   Arme de largage : le ver prend la pose poing en l'air, un mécha
+   aléatoire (Gundam, Evangelion, Megazord, armure D.Va — silhouettes
+   low-poly procédurales originales, aucun modèle copié) tombe en
+   parachute à côté de lui, il monte dedans et le pilote 10 secondes :
+   déplacement lourd qui écrase le terrain, jet limité, tir propre à
+   chaque mécha, puis éjection et départ du mécha en confettis.
+   En ligne, l'hôte simule tout : le mécha voyage dans le snapshot
+   comme un projectile spécial (kind 'mecha' + variante/phase/chrono),
+   les invités affichent le même visuel et envoient leurs contrôles
+   habituels (stick, visée, jet, bouton feu) à l'hôte. */
+var MECHA_DEFS={
+  gundam:{label:'GUNDAM',icon:'🤖',color:'#4aa3ff',weapon:'Fusil laser',
+    cry:'GUNDAM, GO !',speed:4.6,cd:.85,dmg:26,range:60,melee:false},
+  eva:{label:'EVANGELION',icon:'🟣',color:'#b07fe8',weapon:'Couteau prog',
+    cry:'EVA, SYNCHRO MAX !',speed:5.6,cd:.7,dmg:34,range:7.5,melee:true},
+  megazord:{label:'MEGAZORD',icon:'⚡',color:'#ff5a4e',weapon:'Épée géante',
+    cry:'MEGAZORD, ASSEMBLAGE !',speed:4.2,cd:1.0,dmg:40,range:8.5,melee:true},
+  dva:{label:'ARMURE D.VA',icon:'🐰',color:'#ff8ab0',weapon:'Double canon',
+    cry:'D.VA, NERF THIS… enfin presque !',speed:5.0,cd:.55,dmg:13,range:46,melee:false}
+};
+var MECHA_KINDS=['gundam','eva','megazord','dva'];
+function mechaMat(c,em,ei){
+  return new THREE.MeshStandardMaterial({color:c,roughness:.42,metalness:.35,
+    emissive:em||0x000000,emissiveIntensity:ei||0});
+}
+function mechaBox(parent,w,h,d,x,y,z,mat,rx,ry,rz){
+  var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+  m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
+  m.castShadow=true;parent.add(m);return m;
+}
+function mechaCyl(parent,r1,r2,h,x,y,z,mat,rx,ry,rz){
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,12),mat);
+  m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);
+  m.castShadow=true;parent.add(m);return m;
+}
+function mechaSph(parent,r,x,y,z,mat,sx,sy,sz){
+  var m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),mat);
+  m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);
+  m.castShadow=true;parent.add(m);return m;
+}
+function makeMechaMesh(kind){
+  var g=new THREE.Group();
+  var P={}; /* parties animées : jambes, bras, arme, parachute */
+  var slim=kind==='eva',bulky=kind==='dva';
+  var hipY=slim?3.6:3.1,legX=slim?.62:(bulky?.95:.8);
+  var torsoW=slim?1.7:(bulky?2.9:2.3),torsoY=hipY+1.55;
+  var pal={
+    gundam:{main:0xf2f2f0,sub:0x2e5fd8,acc:0xe23b2e,dark:0x2c2c30,gold:0xf2c230},
+    eva:{main:0x6a3fa0,sub:0x3d2566,acc:0x7ee06b,dark:0x241a33,gold:0xf2c230},
+    megazord:{main:0xd8261c,sub:0x2c2c30,acc:0xf2c230,dark:0x1c1c20,gold:0xf2c230},
+    dva:{main:0xff7fab,sub:0xf2f2f0,acc:0x2e7de2,dark:0x3a3a44,gold:0xffd93a}
+  }[kind];
+  var M=mechaMat(pal.main),S=mechaMat(pal.sub),A=mechaMat(pal.acc),
+      D=mechaMat(pal.dark),Au=mechaMat(pal.gold,0x8a6400,.35);
+  /* jambes articulées à la hanche */
+  [-1,1].forEach(function(sd){
+    var leg=new THREE.Group();leg.position.set(sd*legX,hipY,0);g.add(leg);
+    mechaBox(leg,slim?.52:.78,hipY*.52,slim?.6:.9,0,-hipY*.26,0,slim?S:M);
+    mechaBox(leg,slim?.44:.68,hipY*.44,slim?.52:.8,0,-hipY*.74,0,M);
+    mechaBox(leg,slim?.6:.95,.42,slim?1.15:1.5,0,-hipY+.21,.28,slim?S:D);
+    if(kind==='gundam')mechaBox(leg,.84,.5,.2,0,-hipY*.52,.48,S);
+    if(kind==='megazord')mechaBox(leg,.74,.34,.16,0,-hipY*.5,.5,Au);
+    if(sd<0)P.legL=leg;else P.legR=leg;
+  });
+  /* bassin + torse */
+  mechaBox(g,torsoW*.72,.85,1.15,0,hipY+.35,0,S);
+  var torso=new THREE.Group();torso.position.y=torsoY;g.add(torso);P.torso=torso;
+  mechaBox(torso,torsoW,1.9,1.35,0,0,0,M);
+  mechaBox(torso,torsoW*.8,.7,.24,0,.42,.72,S);
+  if(kind==='gundam'){
+    mechaBox(torso,.62,.5,.3,0,.1,.78,A); /* cockpit rouge */
+    mechaBox(torso,.34,.34,.2,-.78,.72,.72,Au);mechaBox(torso,.34,.34,.2,.78,.72,.72,Au);
+    mechaBox(torso,2.5,2.3,.28,-1.95,-.2,-.55,S,0,.5,0); /* bouclier */
+    mechaBox(torso,.5,.5,.34,-1.95,.45,-.42,Au,0,.5,0);
+    mechaBox(torso,.9,1.5,.7,0,.25,-1.05,S); /* sac à dos */
+    mechaCyl(torso,.16,.22,.9,-.45,1.25,-1.05,D);mechaCyl(torso,.16,.22,.9,.45,1.25,-1.05,D);
+  }
+  if(kind==='eva'){
+    mechaBox(torso,1.15,.55,.3,0,.55,.72,A,0,0,0);
+    mechaSph(torso,.34,0,-.15,.72,mechaMat(0xe23b2e,0xa81212,.9)); /* noyau */
+    mechaBox(torso,.5,1.7,.55,-.95,.5,-.75,S,0,0,.24); /* pylônes d'épaules */
+    mechaBox(torso,.5,1.7,.55,.95,.5,-.75,S,0,0,-.24);
+    mechaBox(torso,1.5,.28,.2,0,-.78,.7,A);
+  }
+  if(kind==='megazord'){
+    mechaSph(torso,.52,0,.35,.72,Au,1,1,.55); /* médaillon doré */
+    mechaBox(torso,2.5,.42,.3,0,.92,.66,Au);
+    mechaBox(torso,.7,.7,.3,-.95,-.35,.7,S);mechaBox(torso,.7,.7,.3,.95,-.35,.7,S);
+    mechaBox(torso,1.1,1.3,.6,0,.1,-1.0,D);
+  }
+  if(kind==='dva'){
+    var bubble=mechaSph(torso,1.02,0,.32,.62,
+      new THREE.MeshStandardMaterial({color:0x9ad8ff,roughness:.12,metalness:.1,
+        transparent:true,opacity:.55,emissive:0x1a4d7d,emissiveIntensity:.5}),
+      1,.92,.78);
+    P.bubble=bubble;
+    mechaBox(torso,2.2,.5,.4,0,-.85,.62,S);
+    mechaBox(torso,.55,.55,.3,-1.15,.85,.55,A);mechaBox(torso,.55,.55,.3,1.15,.85,.55,A);
+    mechaCyl(torso,.3,.38,1.1,-.8,.9,-.95,S);mechaCyl(torso,.3,.38,1.1,.8,.9,-.95,S);
+  }
+  /* bras articulés à l'épaule, arme dans la main droite (gauche D.Va : les deux) */
+  [-1,1].forEach(function(sd){
+    var arm=new THREE.Group();
+    arm.position.set(sd*(torsoW/2+.42),torsoY+.72,0);g.add(arm);
+    mechaSph(arm,slim?.42:.62,0,0,0,kind==='megazord'?Au:(kind==='eva'?S:M));
+    mechaBox(arm,slim?.4:.62,1.55,slim?.46:.7,0,-.85,0,slim?S:M);
+    mechaBox(arm,slim?.36:.55,1.35,slim?.42:.62,0,-2.15,0,M);
+    mechaSph(arm,.34,0,-2.95,0,D);
+    if(sd<0)P.armL=arm;else P.armR=arm;
+  });
+  var wep=new THREE.Group();P.armR.add(wep);wep.position.set(0,-2.95,.2);P.wep=wep;
+  if(kind==='gundam'){ /* fusil laser */
+    mechaBox(wep,.34,.5,2.6,0,0,.9,D);
+    mechaCyl(wep,.11,.11,1.1,0,.08,2.5,D,Math.PI/2,0,0);
+    mechaBox(wep,.2,.34,.7,0,.42,.5,S);
+    mechaSph(wep,.17,0,.08,3.05,mechaMat(0xff5a8a,0xd81f4e,1.4));
+  }else if(kind==='eva'){ /* couteau prog */
+    mechaBox(wep,.16,.3,.85,0,0,.3,D);
+    var blade=mechaBox(wep,.07,1.9,.34,0,.15,1.35,
+      mechaMat(0xc8d2da,0x3d6b8a,.35),Math.PI/2.25,0,0);
+    blade.scale.z=1;
+  }else if(kind==='megazord'){ /* épée géante */
+    mechaCyl(wep,.11,.11,.95,0,0,.35,D,Math.PI/2,0,0);
+    mechaBox(wep,.95,.18,.18,0,0,.85,Au);
+    mechaBox(wep,.09,3.1,.5,0,0,2.5,mechaMat(0xd8e2ea,0x5d7d9a,.3),Math.PI/2,0,0);
+    mechaSph(wep,.2,0,0,-.15,mechaMat(0xe23b2e,0xa81212,.8));
+  }else{ /* D.Va : double canon, un par bras */
+    [P.armL,P.armR].forEach(function(arm){
+      var gun=new THREE.Group();arm.add(gun);gun.position.set(0,-2.95,.2);
+      mechaBox(gun,.62,.72,1.7,0,0,.65,M);
+      mechaCyl(gun,.13,.13,1.0,-.17,.12,1.85,D,Math.PI/2,0,0);
+      mechaCyl(gun,.13,.13,1.0,.17,.12,1.85,D,Math.PI/2,0,0);
+      mechaSph(gun,.14,-.17,.12,2.38,mechaMat(0xffd93a,0xa87c00,1.2));
+      mechaSph(gun,.14,.17,.12,2.38,mechaMat(0xffd93a,0xa87c00,1.2));
+      if(arm===P.armR)P.wep=gun;
+    });
+  }
+  /* tête */
+  var head=new THREE.Group();head.position.y=torsoY+1.55;g.add(head);P.head=head;
+  if(kind==='dva'){
+    mechaBox(head,1.15,.62,1.0,0,-.1,-.15,M);
+    mechaBox(head,.16,.75,.3,-.42,.55,-.1,A,0,0,.35); /* oreilles lapin */
+    mechaBox(head,.16,.75,.3,.42,.55,-.1,A,0,0,-.35);
+    mechaSph(head,.13,-.28,.02,.42,mechaMat(0x7ee06b,0x2fa84f,1.3));
+    mechaSph(head,.13,.28,.02,.42,mechaMat(0x7ee06b,0x2fa84f,1.3));
+  }else{
+    mechaBox(head,slim?.78:1.05,slim?1.05:.95,slim?.95:1.0,0,0,0,M);
+    mechaBox(head,slim?.6:.8,.34,.18,0,-.34,.5,kind==='eva'?S:A);
+    mechaSph(head,.11,-.24,.12,.52,mechaMat(0xffe97a,0xa87c00,1.5));
+    mechaSph(head,.11,.24,.12,.52,mechaMat(0xffe97a,0xa87c00,1.5));
+    if(kind==='gundam'){ /* V-fin doré */
+      mechaBox(head,.12,1.05,.16,-.3,.72,.42,Au,0,0,.62);
+      mechaBox(head,.12,1.05,.16,.3,.72,.42,Au,0,0,-.62);
+      mechaBox(head,.3,.34,.2,0,.42,.5,A);
+    }
+    if(kind==='eva'){ /* corne + mâchoire */
+      mechaCyl(head,.02,.13,1.15,0,.95,.28,S,.5,0,0);
+      mechaBox(head,.72,.2,.7,0,-.58,.18,S);
+      mechaBox(head,.14,.5,.5,-.48,.25,0,A);mechaBox(head,.14,.5,.5,.48,.25,0,A);
+    }
+    if(kind==='megazord'){ /* cornes dorées + crête */
+      mechaCyl(head,.03,.16,1.0,-.58,.55,0,Au,0,0,.85);
+      mechaCyl(head,.03,.16,1.0,.58,.55,0,Au,0,0,-.85);
+      mechaBox(head,.18,.62,.8,0,.72,-.05,A);
+      mechaSph(head,.17,0,.32,.55,mechaMat(0xe23b2e,0xa81212,1.1));
+    }
+  }
+  /* parachute de largage (visible seulement pendant la chute) */
+  var chute=new THREE.Group();chute.position.y=torsoY+3.4;g.add(chute);P.chute=chute;
+  var canopy=new THREE.Mesh(new THREE.SphereGeometry(3.4,18,10,0,TAU,0,Math.PI/2.4),
+    new THREE.MeshStandardMaterial({color:pal.acc,roughness:.7,side:THREE.DoubleSide}));
+  canopy.scale.y=.62;canopy.castShadow=true;chute.add(canopy);
+  [-1,1].forEach(function(sd){
+    [-1,1].forEach(function(sz){
+      var cord=mechaCyl(chute,.025,.025,3.6,sd*1.55,-1.7,sz*1.55,D);
+      cord.rotation.z=sd*.42;cord.rotation.x=-sz*.42;
+    });
+  });
+  chute.visible=false;
+  if(kind==='gundam')mechaBox(P.armL,.16,1.9,1.05,-.55,-1.5,.15,S); /* bouclier */
+  g.scale.setScalar(1.22);
+  g.userData.parts=P;g.userData.kind=kind;
+  g.traverse(function(o){if(o.isMesh)o.castShadow=true;});
+  return g;
+}
+/* animation partagée hôte/invité : marche, pose, tir, parachute */
+function animateMechaMesh(mesh,phase,walkPhase,moving,fireT,now){
+  var P=mesh.userData.parts;if(!P)return;
+  var sw=moving?Math.sin(walkPhase)*.62:0;
+  P.legL.rotation.x=sw;P.legR.rotation.x=-sw;
+  P.armL.rotation.x=moving?-sw*.75:Math.sin(now*1.6)*.06;
+  if(fireT>0){
+    var k=fireT; /* 1 = début du coup */
+    if(mesh.userData.kind==='eva'||mesh.userData.kind==='megazord')
+      P.armR.rotation.x=lerp(-.4,-2.5,Math.sin(Math.min(1,1-k)*Math.PI));
+    else P.armR.rotation.x=-1.25+Math.sin(k*22)*.05;
+  }else P.armR.rotation.x=moving?sw*.75:-.25+Math.sin(now*1.6+1)*.06;
+  if(mesh.userData.kind==='dva')P.armL.rotation.x=P.armR.rotation.x;
+  P.torso.rotation.y=moving?Math.sin(walkPhase)*.09:0;
+  P.torso.position.y=(mesh.userData.kind==='eva'?5.15:4.65)+
+    (moving?Math.abs(Math.sin(walkPhase))*.22:Math.sin(now*1.8)*.05);
+  P.chute.visible=(phase==='drop');
+  if(phase==='drop'){
+    P.legL.rotation.x=.35;P.legR.rotation.x=-.2;
+    P.armL.rotation.x=-2.6;P.armR.rotation.x=-2.6;
+  }
+}
+function mechaDropSpot(w){
+  /* à côté du ver, sur la terre ferme si possible, jamais sur lui */
+  var best=null,bd=1e9;
+  for(var i=0;i<14;i++){
+    var a=w.yaw+rand(-1.5,1.5),d=rand(5.5,8.5);
+    var x=clamp(w.pos.x+Math.sin(a)*d,-56,56),
+        z=clamp(w.pos.z+Math.cos(a)*d,-56,56);
+    var h=getH(x,z);
+    var score=(h<WATER_Y+1?100:0)+Math.abs(h-w.pos.y)*2;
+    if(score<bd){bd=score;best={x:x,z:z,h:h};}
+  }
+  return best;
+}
+function firePowerMecha(w,forceKind){
+  if(ammoOf('powermecha')!==Infinity)G.ammo[G.turnTeam].powermecha--;
+  var kind=forceKind&&MECHA_DEFS[forceKind]?forceKind:pickOne(MECHA_KINDS);
+  var def=MECHA_DEFS[kind];
+  var spot=mechaDropSpot(w);
+  var mesh=makeMechaMesh(kind);
+  mesh.position.set(spot.x,spot.h+34,spot.z);
+  mesh.rotation.y=w.yaw;
+  scene.add(mesh);
+  var p={mesh:mesh,pos:new THREE.Vector3(spot.x,spot.h+34,spot.z),
+    vel:new THREE.Vector3(),kind:'mecha',mech:kind,phase:'pose',phaseT:1.15,
+    fuse:999,windF:0,radius:0,dmg:0,owner:w,age:0,yaw:w.yaw,pitch:22,
+    groundY:spot.h,walkPhase:0,moving:false,fireT:0,cool:0,jet:100,velY:0,
+    grounded:false,crushT:0,stompT:0,shots:0,aiFireT:1.2,announced:false};
+  projectiles.push(p);
+  G.mecha=p;G.state='mecha';G.timer=10;
+  trajDots.visible=false;laser.visible=false;
+  w.poseT=1.3;w.sqV-=2.2; /* pose poing en l'air */
+  if(w.stats){w.stats.mechas=(w.stats.mechas||0)+1;}
+  banner('✊ POWERMECHA !',w.name+' lève le poing… quelque chose tombe du ciel !',
+    def.color);
+  speakLine(w,LINES.mecha,1);
+  SFX.fanfare();SFX.slideUp();
+  netQueueEvent({ev:'sfx',name:'fanfare'});
+  burst(w.pos.clone().add(new THREE.Vector3(0,2.6,0)),26,4,
+    [[1,.85,.23],[1,1,1],[.55,.8,1]],.9,3,-2);
+  refreshWeaponBar();updateHUD();
+  return p;
+}
+function mechaMuzzle(p){
+  var dir=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
+  var side=new THREE.Vector3(dir.z,0,-dir.x);
+  return p.pos.clone().add(new THREE.Vector3(0,5.1,0))
+    .addScaledVector(dir,2.2).addScaledVector(side,.45);
+}
+function mechaShoot(p){
+  var w=p.owner,def=MECHA_DEFS[p.mech];
+  if(p.phase!=='pilot'||p.cool>0||!w.alive)return false;
+  p.cool=def.cd;p.fireT=1;p.shots++;
+  if(w.stats)w.stats.shots++;
+  var fwd=new THREE.Vector3(Math.sin(p.yaw),0,Math.cos(p.yaw));
+  if(def.melee){
+    SFX.chop();shake=Math.max(shake,SET.shake&&!reduceMotion?.22:0);
+    var center=p.pos.clone().addScaledVector(fwd,4.6);center.y+=1.2;
+    burst(center,22,5,[[1,1,1],[1,.85,.35],[.7,.8,.9]],.55,2,8);
+    spawnShockwave(center,3.4,0xffffff,fwd);
+    netQueueEvent({ev:'mechaShot',mech:p.mech,x:center.x,y:center.y,z:center.z,
+      yaw:p.yaw,pitch:p.pitch});
+    var hitAny=false;
+    worms.forEach(function(t){
+      if(!t.alive||t===w)return;
+      var d=Math.hypot(t.pos.x-center.x,t.pos.z-center.z);
+      if(d<4.4&&Math.abs(t.pos.y-p.pos.y)<5.5){
+        hitAny=true;
+        var imp=new THREE.Vector3(t.pos.x-p.pos.x,0,t.pos.z-p.pos.z);
+        if(imp.lengthSq()<.01)imp.copy(fwd);
+        imp.normalize().multiplyScalar(11);imp.y=6.5;
+        damageWorm(t,def.dmg*(1-d/9),imp,w);
+      }
+    });
+    /* le coup fend aussi le terrain devant le mécha */
+    crater(center.x,getH(center.x,center.z),center.z,2.6,1.1);
+    netQueueEvent({ev:'crater',x:center.x,y:getH(center.x,center.z),z:center.z,r:2.6});
+    if(isNetHost()&&NET.craters.length<600)
+      NET.craters.push([Math.round(center.x*10)/10,
+        Math.round(getH(center.x,center.z)*10)/10,
+        Math.round(center.z*10)/10,2.6]);
+    if(hitAny&&w.stats)w.stats.hits++;
+    updateHUD();
+    return true;
+  }
+  /* tir à distance : laser Gundam / double canon D.Va */
+  var origin=mechaMuzzle(p);
+  var pitchRad=clamp(p.pitch,-35,55)*Math.PI/180;
+  var dir=new THREE.Vector3(Math.sin(p.yaw)*Math.cos(pitchRad),
+    Math.sin(pitchRad),Math.cos(p.yaw)*Math.cos(pitchRad));
+  var pellets=p.mech==='dva'?6:1;
+  if(p.mech==='dva')SFX.shotgun();else SFX.zap();
+  shake=Math.max(shake,SET.shake&&!reduceMotion?.16:0);
+  var agg=[];
+  for(var i=0;i<pellets;i++){
+    var d2=dir.clone();
+    if(pellets>1){d2.x+=rand(-.045,.045);d2.y+=rand(-.045,.045);
+      d2.z+=rand(-.045,.045);d2.normalize();}
+    var ray=castRay(origin,d2,def.range,w);
+    var end=ray.type?ray.point:origin.clone().addScaledVector(d2,def.range);
+    addTracer(origin.clone(),end,p.mech==='dva'?0xffd93a:0xff5a8a);
+    netQueueEvent({ev:'mechaShot',mech:p.mech,x:origin.x,y:origin.y,z:origin.z,
+      x2:end.x,y2:end.y,z2:end.z,yaw:p.yaw,pitch:p.pitch});
+    if(ray.type){
+      burst(end,8,4.5,[[1,.85,.4],[1,.5,.6],[.6,.5,.4]],.5,1.5,10);
+      if(ray.barrel&&ray.barrel.fuse<0)ray.barrel.fuse=.14;
+      if(ray.worm){
+        var found=null;
+        agg.forEach(function(a){if(a.worm===ray.worm)found=a;});
+        if(!found){found={worm:ray.worm,dmg:0,count:0};agg.push(found);}
+        found.dmg+=def.dmg*(pellets>1?rand(.7,1.15):1);found.count++;
+      }else if(p.mech==='gundam'){
+        crater(end.x,end.y,end.z,1.7,.8);
+        netQueueEvent({ev:'crater',x:end.x,y:end.y,z:end.z,r:1.7});
+        if(isNetHost()&&NET.craters.length<600)
+          NET.craters.push([Math.round(end.x*10)/10,Math.round(end.y*10)/10,
+            Math.round(end.z*10)/10,1.7]);
+      }
+    }
+  }
+  agg.forEach(function(a){
+    var imp=fwd.clone().multiplyScalar(p.mech==='dva'?5:8);imp.y=3.5;
+    damageWorm(a.worm,a.dmg,imp,w,a.count);
+  });
+  updateHUD();
+  return true;
+}
+function mechaInput(p){
+  var w=p.owner;
+  if(isAITurn()||netWaitingFor(G.turnTeam)){
+    /* IA (ou relais IA d'un invité déconnecté) : fonce sur l'ennemi
+       le plus proche, tire à portée, petit jet de temps en temps */
+    var target=null,bd=1e9;
+    worms.forEach(function(t){
+      if(!t.alive||t.team===w.team)return;
+      var d=Math.hypot(t.pos.x-p.pos.x,t.pos.z-p.pos.z);
+      if(d<bd){bd=d;target=t;}
+    });
+    if(!target)return {turn:0,move:0,pitchIn:0,jet:false,fire:false};
+    var wantYaw=Math.atan2(target.pos.x-p.pos.x,target.pos.z-p.pos.z);
+    var dy=(wantYaw-p.yaw)%TAU;
+    if(dy>Math.PI)dy-=TAU;if(dy<-Math.PI)dy+=TAU;
+    var def=MECHA_DEFS[p.mech];
+    var wantPitch=clamp(Math.atan2((target.pos.y+1.2)-(p.pos.y+5.1),
+      Math.max(4,bd))*180/Math.PI,-35,45);
+    p.aiFireT-=1/60;
+    var fireNow=bd<(def.melee?7.5:34)&&Math.abs(dy)<.35&&p.aiFireT<=0;
+    if(fireNow)p.aiFireT=def.cd+rand(.25,.8);
+    return {turn:clamp(dy*2.2,-1,1),
+      move:bd>(def.melee?5.2:15)?1:(bd<6&&!def.melee?-.6:0),
+      pitchIn:clamp((wantPitch-p.pitch)*.08,-1,1),
+      jet:bd>22&&Math.random()<.008,fire:fireNow};
+  }
+  if(isRemoteTurn()){
+    var ri=remoteInputFor(G.turnTeam);
+    if(ri){
+      return {turn:ri.ctlTurn||0,move:ri.move||0,
+        pitchIn:ri.ctlPitch||0,jet:!!ri.jet,fire:false,
+        yaw:ri.yaw,pitch:ri.pitch};
+    }
+    return {turn:0,move:0,pitchIn:0,jet:false,fire:false};
+  }
+  var shift=keys.ShiftLeft||keys.ShiftRight;
+  return {
+    turn:clamp(((keys.KeyA||keys.KeyQ||keys.ArrowLeft)?1:0)-
+               ((keys.KeyD||keys.ArrowRight)?1:0)-stick.fx+PAD.input.turn,-1,1),
+    move:clamp(((keys.KeyW||keys.KeyZ||(keys.ArrowUp&&!shift))?1:0)-
+               ((keys.KeyS||(keys.ArrowDown&&!shift))?1:0)-stick.fy+PAD.input.move,-1,1),
+    pitchIn:clamp(((held.pitchUp||keys.KeyR||keys.PageUp||(keys.ArrowUp&&shift))?1:0)-
+            ((held.pitchDown||keys.KeyF||keys.PageDown||(keys.ArrowDown&&shift))?1:0)
+            +PAD.input.pitchIn,-1,1),
+    jet:!!(held.jet||keys.Space||keys.KeyJ||PAD.input.jet),fire:false};
+}
+function endMecha(p,reason){
+  var w=p.owner;
+  if(p.phase==='eject'||p.phase==='done')return;
+  p.phase='eject';p.phaseT=1.5;
+  if(w.inMecha){
+    w.inMecha=false;w.mesh.visible=true;
+    var side=new THREE.Vector3(Math.cos(p.yaw),0,-Math.sin(p.yaw));
+    w.pos.set(p.pos.x+side.x*2.6,Math.max(p.pos.y,getH(p.pos.x,p.pos.z))+3.4,
+      p.pos.z+side.z*2.6);
+    w.vel.copy(side).multiplyScalar(4.5);w.vel.y=7.5;
+    w.grounded=false;w.ragdoll=false;w.sqV-=2.6;
+    w.prevX=w.pos.x;w.prevZ=w.pos.z;
+    if(w.label)w.label.visible=w.alive;
+  }
+  banner('🪂 Éjection !',w.name+' sort du '+MECHA_DEFS[p.mech].label+
+    ' — merci pour les 10 secondes !',MECHA_DEFS[p.mech].color);
+  speakLine(w,LINES.mechaOut,.9);
+  SFX.spring();
+  burst(p.pos.clone().add(new THREE.Vector3(0,5.5,0)),42,6,
+    [[1,.45,.62],[1,.85,.23],[.45,.8,1],[.55,1,.55],[1,1,1]],1.15,4,-4);
+  refreshWeaponBar();
+}
+function updateMecha(dt){
+  var p=G.mecha;if(!p)return false;
+  var w=p.owner,def=MECHA_DEFS[p.mech],now=performance.now()*.001;
+  p.age+=dt;
+  if(p.fireT>0)p.fireT=Math.max(0,p.fireT-dt*2.4);
+  if(p.cool>0)p.cool-=dt;
+  if(!w.alive&&p.phase!=='eject'&&p.phase!=='done'){
+    /* le pilote meurt pendant le pilotage : le mécha repart sans lui */
+    p.phase='eject';p.phaseT=1.2;w.inMecha=false;
+    burst(p.pos.clone().add(new THREE.Vector3(0,5,0)),30,5,
+      [[1,.62,.2],[.55,.55,.55]],1,3,-3);
+  }
+  if(p.phase==='pose'){
+    p.phaseT-=dt;
+    w.poseT=Math.max(w.poseT||0,.2);
+    if(p.phaseT<=0){
+      p.phase='drop';
+      banner(def.icon+' '+def.label+' !',def.cry+' — largage en cours !',def.color);
+      SFX.whistle();netQueueEvent({ev:'sfx',name:'whistle'});
+    }
+  }else if(p.phase==='drop'){
+    p.pos.y-=dt*10.5;
+    p.mesh.rotation.z=Math.sin(now*1.7)*.07;
+    if(p.pos.y<=p.groundY){
+      p.pos.y=p.groundY;p.phase='board';p.phaseT=.85;
+      p.mesh.rotation.z=0;
+      SFX.thud();SFX.boom(false);
+      shake=Math.max(shake,SET.shake&&!reduceMotion?.4:0);
+      spawnShockwave(p.pos.clone(),4.6,0xd8c8a8);
+      burst(p.pos.clone().add(new THREE.Vector3(0,.6,0)),44,6.5,
+        [[.62,.52,.38],[.5,.42,.3],[.85,.78,.62]],1,3.2,11);
+      crater(p.pos.x,p.pos.y,p.pos.z,3.1,.85);
+      netQueueEvent({ev:'crater',x:p.pos.x,y:p.pos.y,z:p.pos.z,r:3.1});
+      if(isNetHost()&&NET.craters.length<600)
+        NET.craters.push([Math.round(p.pos.x*10)/10,Math.round(p.pos.y*10)/10,
+          Math.round(p.pos.z*10)/10,3.1]);
+      banner(def.icon+' '+def.label+' au sol !',
+        w.name+' monte dedans : 10 secondes de pilotage !',def.color);
+    }
+  }else if(p.phase==='board'){
+    p.phaseT-=dt;
+    var k=1-Math.max(0,p.phaseT)/.85;
+    var cockpit=p.pos.clone();cockpit.y+=5.1;
+    w.pos.lerp(cockpit,Math.min(1,dt*7));
+    w.mesh.position.copy(w.pos);
+    w.sqV+=Math.sin(now*22)*.12;
+    if(p.phaseT<=0){
+      p.phase='pilot';p.phaseT=10;G.timer=10;
+      w.inMecha=true;w.mesh.visible=false;
+      if(w.label)w.label.visible=false;
+      w.pos.copy(p.pos);w.vel.set(0,0,0);w.grounded=true;
+      p.yaw=w.yaw;p.pitch=14;p.grounded=true;
+      camDist=Math.max(camDist,25);
+      banner('🎮 À toi le '+def.label+' !',
+        'Stick/ZQSD bouger · R/F viser · TIRER = '+def.weapon+
+        ' · Espace = jet · 10 s !',def.color);
+      SFX.fanfare();
+      refreshWeaponBar();updateHUD();
+    }
+  }else if(p.phase==='pilot'){
+    p.phaseT-=dt;G.timer=Math.max(0,p.phaseT);
+    var inp=mechaInput(p);
+    if(inp.yaw!==undefined&&isRemoteTurn()){
+      /* l'invité envoie son yaw/pitch absolus, comme en visée normale */
+      p.yaw=inp.yaw;
+      if(inp.pitch!==undefined)p.pitch=clamp(inp.pitch,-35,55);
+    }else{
+      p.yaw+=inp.turn*dt*1.55;
+      p.pitch=clamp(p.pitch+inp.pitchIn*dt*46,-35,55);
+    }
+    w.yaw=p.yaw;w.pitch=p.pitch;
+    var ground=getH(p.pos.x,p.pos.z);
+    if(inp.jet&&p.jet>0){
+      p.jet=Math.max(0,p.jet-34*dt);
+      p.velY=Math.min(p.velY+52*dt,7.6);p.grounded=false;
+      jetParticles({pos:p.pos.clone().add(new THREE.Vector3(0,.4,0))});
+      G.jetSndT-=dt;
+      if(G.jetSndT<=0){SFX.jet();G.jetSndT=.15;}
+      if(p.jet<=0)banner('⛽ Jet du mécha à sec !','Plus que les jambes…','#ffb03a');
+    }else if(!p.grounded||p.pos.y>ground+.05){
+      p.velY-=GRAV*dt;
+    }
+    if(!p.grounded||p.pos.y>ground+.05){
+      p.pos.y+=p.velY*dt;
+      ground=getH(p.pos.x,p.pos.z);
+      if(p.pos.y<=ground){
+        p.pos.y=ground;
+        if(p.velY<-6){
+          SFX.thud();shake=Math.max(shake,SET.shake&&!reduceMotion?.3:0);
+          burst(p.pos.clone().add(new THREE.Vector3(0,.5,0)),30,5.5,
+            [[.62,.52,.38],[.85,.78,.62]],.9,2.6,11);
+          crater(p.pos.x,p.pos.y,p.pos.z,2.7,.7);
+          netQueueEvent({ev:'crater',x:p.pos.x,y:p.pos.y,z:p.pos.z,r:2.7});
+          if(isNetHost()&&NET.craters.length<600)
+            NET.craters.push([Math.round(p.pos.x*10)/10,
+              Math.round(p.pos.y*10)/10,Math.round(p.pos.z*10)/10,2.7]);
+        }
+        p.velY=0;p.grounded=true;
+      }
+    }else p.pos.y=ground;
+    p.moving=false;
+    if(inp.move){
+      var spd=def.speed*inp.move;
+      var nx=clamp(p.pos.x+Math.sin(p.yaw)*spd*dt,-57,57);
+      var nz=clamp(p.pos.z+Math.cos(p.yaw)*spd*dt,-57,57);
+      var nh=getH(nx,nz);
+      if(!(p.grounded&&(nh-p.pos.y>2.6||nh<WATER_Y+.3))){
+        p.pos.x=nx;p.pos.z=nz;
+        if(p.grounded)p.pos.y=nh;
+        p.moving=true;p.walkPhase+=dt*def.speed*1.35;
+        /* pas lourds : le terrain s'écrase sous les pieds */
+        p.crushT-=dt;
+        if(p.grounded&&p.crushT<=0){
+          p.crushT=.5;SFX.thud();
+          shake=Math.max(shake,SET.shake&&!reduceMotion?.12:0);
+          crater(p.pos.x,p.pos.y,p.pos.z,1.9,.34);
+          netQueueEvent({ev:'crater',x:p.pos.x,y:p.pos.y,z:p.pos.z,r:1.9});
+          if(isNetHost()&&NET.craters.length<600)
+            NET.craters.push([Math.round(p.pos.x*10)/10,
+              Math.round(p.pos.y*10)/10,Math.round(p.pos.z*10)/10,1.9]);
+          burst(p.pos.clone().add(new THREE.Vector3(0,.4,0)),14,4,
+            [[.62,.52,.38],[.85,.78,.62]],.7,2,11);
+          /* piétinement : marcher sur un ver fait mal */
+          worms.forEach(function(t){
+            if(!t.alive||t===w)return;
+            if(Math.hypot(t.pos.x-p.pos.x,t.pos.z-p.pos.z)<2.3&&
+               Math.abs(t.pos.y-p.pos.y)<3.4){
+              var imp=new THREE.Vector3(t.pos.x-p.pos.x,0,t.pos.z-p.pos.z);
+              if(imp.lengthSq()<.01)imp.set(1,0,0);
+              imp.normalize().multiplyScalar(8);imp.y=6;
+              damageWorm(t,12,imp,w);
+              banner('🦶 Piétiné !',t.name+' vient de rencontrer un pied de mécha',
+                def.color);
+            }
+          });
+        }
+      }
+    }
+    if(inp.fire)mechaShoot(p);
+    /* le ver pilote suit le mécha (caméra, dégâts, snapshot) */
+    w.pos.copy(p.pos);w.prevX=p.pos.x;w.prevZ=p.pos.z;w.prevYaw=p.yaw;
+    w.grounded=p.grounded;w.vel.set(0,0,0);
+    $('fuelFill').style.width=clamp(p.jet,0,100)+'%';
+    hudT-=dt;if(hudT<=0){hudT=.12;updateHUD();}
+    if(p.phaseT<=0)endMecha(p,'time');
+  }else if(p.phase==='eject'){
+    p.phaseT-=dt;
+    p.pos.y+=dt*(9+(1.5-p.phaseT)*14);
+    p.mesh.rotation.y+=dt*2.2;
+    p.mesh.rotation.z=Math.sin(now*6)*.12;
+    if(Math.random()<.7)
+      burst(p.pos.clone().add(new THREE.Vector3(rand(-1.6,1.6),3.4,rand(-1.6,1.6))),
+        3,2.6,[[1,.45,.62],[1,.85,.23],[.45,.8,1],[.55,1,.55]],.9,1,-3);
+    if(p.phaseT<=0){
+      p.phase='done';
+      scene.remove(p.mesh);
+      var idx=projectiles.indexOf(p);
+      if(idx>=0)projectiles.splice(idx,1);
+      if(G.mecha===p)G.mecha=null;
+      G.state='settle';G.settleT=1.5;
+      trajDots.visible=false;laser.visible=false;
+      refreshWeaponBar();updateHUD();
+      return false;
+    }
+  }
+  p.mesh.position.copy(p.pos);
+  p.mesh.rotation.y=p.yaw;
+  animateMechaMesh(p.mesh,p.phase,p.walkPhase,p.moving,p.fireT,now);
+  return true;
+}
+
 function explodeCluster(pos,owner){
   explode(pos,4.4,28,owner);
   for(var i=0;i<5;i++){
@@ -6846,6 +7479,7 @@ function planAI(){
   add('shotgun',2.5,dist<17);add('uzi',2,dist<20);
   add('minigun',2.5,dist<27);add('mother',3,dist>=6&&dist<MOTHER_RANGE);
   add('flashball',2.5,dist>=8&&dist<=42);
+  add('powermecha',3,true);
   var total=0;cand.forEach(function(c){total+=c[1];});
   var r=Math.random()*total,weapon='bazooka';
   for(var i=0;i<cand.length;i++){r-=cand[i][1];if(r<=0){weapon=cand[i][0];break;}}
@@ -7163,6 +7797,7 @@ function updateWorm(w,dt){
   if(w.hurtT>0)w.hurtT-=dt;
   if(w.talkT>0)w.talkT-=dt;
   if(w.cryingT>0)w.cryingT-=dt;
+  if(w.poseT>0)w.poseT-=dt;
   if(w.outT>0)w.outT-=dt;
   var moving=w.grounded&&!w.ragdoll&&speed>.35;
   if(moving)w.movePhase+=dist*2.7;
@@ -7260,6 +7895,11 @@ function updateWorm(w,dt){
       tx=-.5+Math.sin(now*15+i*3.1)*1.4;
       arm.rotation.z+=(tz-arm.rotation.z)*Math.min(1,dt*16);
       arm.rotation.x+=(tx-arm.rotation.x)*Math.min(1,dt*16);
+    }else if(w.poseT>0){
+      /* pose PowerMecha : poing droit en l'air, autre bras en garde */
+      tz=sd>0?.18:sd*.95;tx=sd>0?-3.05:-.25;
+      arm.rotation.z+=(tz-arm.rotation.z)*Math.min(1,dt*14);
+      arm.rotation.x+=(tx-arm.rotation.x)*Math.min(1,dt*14);
     }else{
       tz=sd*.7+Math.sin(w.movePhase+(sd>0?0:Math.PI))*.22*moveAmt;
       tx=-.5+Math.cos(w.movePhase+(sd>0?0:Math.PI))*.5*moveAmt;
@@ -8274,6 +8914,12 @@ $('btnJump').addEventListener('pointerdown',function(e){
     if(isNetGuest())netSend({type:'ev',ev:'kamiJump'});else kamiJump();
     return;
   }
+  if(G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&isHumanTurn()){
+    /* saut = petit jet du mécha */
+    if(isNetGuest())netSend({type:'ev',ev:'mechaJump'});
+    else if(G.mecha.jet>12){G.mecha.jet-=12;G.mecha.velY=8.2;G.mecha.grounded=false;SFX.jet();}
+    return;
+  }
   if((G.state==='aim'||G.state==='retreat')&&isHumanTurn()&&G.active&&!G.active.ragdoll&&G.weapon!=='strike'){
     if(isNetGuest())netSend({type:'ev',ev:'jump'});else jumpWorm(G.active);
   }
@@ -8315,6 +8961,11 @@ var fireBtn=$('btnFire');
 fireBtn.addEventListener('pointerdown',function(e){
   e.preventDefault();audio();fireBtn.blur();focusGame();
   try{fireBtn.setPointerCapture(e.pointerId);}catch(err){}
+  if(!G.paused&&G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&isHumanTurn()){
+    if(isNetGuest())netSend({type:'ev',ev:'mechaFire'});
+    else mechaShoot(G.mecha);
+    return;
+  }
   if(!G.paused&&controlledHuman()&&G.state==='flight'){
     if(isNetGuest())netSend({type:'ev',ev:'detonate'});else detonateControlled();
     return;
@@ -8378,6 +9029,12 @@ window.addEventListener('keydown',function(e){
   if(G.state==='retreat'&&isHumanTurn()&&G.active&&!G.active.ragdoll){
     if(e.code==='Space'&&!e.repeat){
       if(isNetGuest())netSend({type:'ev',ev:'jump'});else jumpWorm(G.active);
+    }
+  }
+  if(G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&isHumanTurn()){
+    if(e.code==='Enter'&&!e.repeat){
+      if(isNetGuest())netSend({type:'ev',ev:'mechaFire'});
+      else mechaShoot(G.mecha);
     }
   }
   if(G.state==='aim'&&isHumanTurn()&&G.active&&!G.active.ragdoll){
@@ -9328,6 +9985,14 @@ function netOnMessage(msg,fromTeam,conn){
             clamp(msg.target[0],-58,58),0,clamp(msg.target[1],-58,58)));
         }else fire(clamp(msg.power||60,8,100));
       }
+    }else if(msg.ev==='mechaFire'){
+      if(myTurn&&G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot')
+        mechaShoot(G.mecha);
+    }else if(msg.ev==='mechaJump'){
+      if(myTurn&&G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&
+         G.mecha.jet>12){
+        G.mecha.jet-=12;G.mecha.velY=8.2;G.mecha.grounded=false;
+      }
     }else if(msg.ev==='detonate'){
       if(G.controlled&&G.controlled.owner.team===fromTeam)
         detonateControlled();
@@ -9411,6 +10076,23 @@ function netOnMessage(msg,fromTeam,conn){
       var pos=new THREE.Vector3(msg.x,msg.y,msg.z);
       if(msg.holy)explodeHoly(pos,null,true);
       else explode(pos,msg.radius,0,null,false,true);
+    }else if(msg.ev==='crater'){
+      crater(msg.x,msg.y,msg.z,msg.r,msg.r*.45);
+      burst(new THREE.Vector3(msg.x,msg.y+.5,msg.z),12,4,
+        [[.62,.52,.38],[.85,.78,.62]],.7,2,11);
+    }else if(msg.ev==='mechaShot'){
+      if(msg.x2!==undefined){
+        addTracer(new THREE.Vector3(msg.x,msg.y,msg.z),
+          new THREE.Vector3(msg.x2,msg.y2,msg.z2),
+          msg.mech==='dva'?0xffd93a:0xff5a8a);
+        burst(new THREE.Vector3(msg.x2,msg.y2,msg.z2),8,4.5,
+          [[1,.85,.4],[1,.5,.6]],.5,1.5,10);
+        if(msg.mech==='dva')SFX.shotgun();else SFX.zap();
+      }else{
+        SFX.chop();
+        burst(new THREE.Vector3(msg.x,msg.y,msg.z),20,5,
+          [[1,1,1],[1,.85,.35]],.55,2,8);
+      }
     }else if(msg.ev==='sfx'){
       if(SFX[msg.name])SFX[msg.name]();
     }else if(msg.ev==='split'){
@@ -9436,7 +10118,7 @@ function netSendSnapshot(onlyConn){
   var snap={
     type:'snap',state:G.state,turnTeam:G.turnTeam,paused:G.paused?1:0,
     activeIdx:Math.max(0,worms.indexOf(G.active)),
-    timer:G.state==='retreat'?G.retreatT:G.timer,wind:G.wind,weapon:G.weapon,shotsLeft:G.shotsLeft,
+    timer:G.state==='retreat'?G.retreatT:(G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'?G.mecha.phaseT:G.timer),wind:G.wind,weapon:G.weapon,shotsLeft:G.shotsLeft,
     power:G.power,fuel:G.fuel,water:WATER_Y,turnCount:G.turnCount,
     suddenDeath:G.suddenDeath?1:0,initialHP:G.initialHP,
     ammo:G.ammo,teams:G.teams,
@@ -9454,7 +10136,10 @@ function netSendSnapshot(onlyConn){
         vx:p.vel.x,vy:p.vel.y,vz:p.vel.z,
         yaw:p.yaw||0,pitch:p.pitch||0,owner:worms.indexOf(p.owner),
         delay:p.delay||0,age:p.age||0,
-        targetIdx:p.target?worms.indexOf(p.target):-1};
+        targetIdx:p.target?worms.indexOf(p.target):-1,
+        mech:p.mech||null,phase:p.phase||null,
+        phaseT:p.phaseT||0,walk:p.walkPhase||0,
+        moving:p.moving?1:0,fireT:p.fireT||0};
     }),
     mines:mines.map(function(m){
       return [m.pos.x,m.pos.y,m.pos.z,m.armed?1:0,(m.fuse>=0||m.dudT>=0)?1:0];}),
@@ -9495,6 +10180,7 @@ function guestProjMesh(kind){
       stick2.position.x=i*.23;mesh.add(stick2);
     }
   }else if(kind==='flashball')mesh=makeFlashballMesh();
+  else if(kind==='mecha')mesh=makeMechaMesh('gundam'); /* variante corrigée au snapshot */
   else if(kind==='meteor'){
     mesh=new THREE.Mesh(new THREE.DodecahedronGeometry(.52,0),
       new THREE.MeshStandardMaterial({color:0x6b4a3a,roughness:.85,flatShading:true,
@@ -9603,14 +10289,17 @@ function netApplySnapshot(snap){
   /* projectiles */
   snap.projs.forEach(function(sp,i){
     var p=projectiles[i];
-    if(!p||p.kind!==sp.k){
+    if(!p||p.kind!==sp.k||(sp.k==='mecha'&&p.mech!==sp.mech)){
       if(p){cleanupSequenceMeshes(p);scene.remove(p.mesh);if(p.cable)scene.remove(p.cable);}
       var mesh=guestProjMesh(sp.k);
       scene.add(mesh);
+      if(sp.k==='mecha'){scene.remove(mesh);mesh=makeMechaMesh(sp.mech||'gundam');scene.add(mesh);}
       p={mesh:mesh,pos:new THREE.Vector3(sp.x,sp.y,sp.z),
         vel:new THREE.Vector3(sp.vx,sp.vy,sp.vz),kind:sp.k,
         owner:worms[sp.owner]||G.active,yaw:sp.yaw,pitch:sp.pitch,age:sp.age||0,
         target:sp.targetIdx>=0?worms[sp.targetIdx]:null,
+        mech:sp.mech||null,phase:sp.phase||null,phaseT:sp.phaseT||0,
+        walkPhase:sp.walk||0,moving:!!sp.moving,fireT:sp.fireT||0,
         motherParts:null,slapped:false,landed:false,poofed:false};
       if(sp.k==='grapple'){
         p.cable=makeCableMesh();scene.add(p.cable);
@@ -9620,6 +10309,12 @@ function netApplySnapshot(snap){
     p._tx=sp.x;p._ty=sp.y;p._tz=sp.z;
     p.vel.set(sp.vx,sp.vy,sp.vz);p.yaw=sp.yaw;p.pitch=sp.pitch;
     p.age=sp.age||0;
+    if(sp.k==='mecha'){
+      p.phase=sp.phase;p.phaseT=sp.phaseT;p.walkPhase=sp.walk||0;
+      p.moving=!!sp.moving;p.fireT=sp.fireT||0;
+      if(p.owner)p.owner.inMecha=(sp.phase==='pilot');
+      G.mecha=p;
+    }
     if(sp.targetIdx>=0)p.target=worms[sp.targetIdx]||p.target;
     p.owner=worms[sp.owner]||p.owner;
     p.mesh.visible=!(sp.delay>0);
@@ -9631,6 +10326,10 @@ function netApplySnapshot(snap){
     projectiles.splice(pi,1);
   }
   G.controlled=snap.controlledIdx>=0?projectiles[snap.controlledIdx]:null;
+  if(G.state!=='mecha'){
+    if(G.mecha&&G.mecha.owner)G.mecha.owner.inMecha=false;
+    G.mecha=null;
+  }
   /* mines, barils, caisses, décor */
   snap.mines.forEach(function(sm,i){
     var m=mines[i];
@@ -9745,14 +10444,22 @@ function guestFrame(dt,t){
   var w=G.active,moveIn=0,jetIn=false;
   var shift=keys.ShiftLeft||keys.ShiftRight;
   var ctlTurn=clamp(((keys.KeyA||keys.KeyQ||keys.ArrowLeft)?1:0)-
-                ((keys.KeyD||keys.ArrowRight)?1:0)-stick.fx,-1,1);
+                ((keys.KeyD||keys.ArrowRight)?1:0)-stick.fx+PAD.input.turn,-1,1);
   var ctlPitch=clamp(((held.pitchUp||keys.KeyR||keys.PageUp||(keys.ArrowUp&&shift))?1:0)-
-                 ((held.pitchDown||keys.KeyF||keys.PageDown||(keys.ArrowDown&&shift))?1:0)-stick.fy,-1,1);
+                 ((held.pitchDown||keys.KeyF||keys.PageDown||(keys.ArrowDown&&shift))?1:0)-stick.fy+PAD.input.pitchIn,-1,1);
+  if(G.state==='mecha'&&isHumanTurn()&&w&&w.alive){
+    moveIn=clamp(((keys.KeyW||keys.KeyZ||(keys.ArrowUp&&!shift))?1:0)-
+                 ((keys.KeyS||(keys.ArrowDown&&!shift))?1:0)-stick.fy+PAD.input.move,-1,1);
+    jetIn=!!(held.jet||keys.Space||keys.KeyJ||PAD.input.jet);
+    if(G.mecha){G.mecha.yaw+=ctlTurn*dt*1.55;
+      G.mecha.pitch=clamp(G.mecha.pitch+ctlPitch*dt*46,-35,55);
+      w.yaw=G.mecha.yaw;w.pitch=G.mecha.pitch;}
+  }
   if((G.state==='aim'||G.state==='retreat')&&isHumanTurn()&&w&&w.alive&&!w.ragdoll){
     var turn=ctlTurn;
     moveIn=clamp(((keys.KeyW||keys.KeyZ||(keys.ArrowUp&&!shift))?1:0)-
-                 ((keys.KeyS||(keys.ArrowDown&&!shift))?1:0)-stick.fy,-1,1);
-    jetIn=!!(held.jet||keys.Space||keys.KeyJ)&&G.weapon!=='strike';
+                 ((keys.KeyS||(keys.ArrowDown&&!shift))?1:0)-stick.fy+PAD.input.move,-1,1);
+    jetIn=!!(held.jet||keys.Space||keys.KeyJ||PAD.input.jet)&&G.weapon!=='strike';
     if(G.state==='aim'&&G.weapon==='strike'){
       var mf=moveIn,mr=-turn;
       if(mf||mr){
@@ -9835,6 +10542,18 @@ function guestFrame(dt,t){
       if(p.age>=1.75)p.slapped=true;
       updateMotherVisual(p,dt,true);
       p.mesh.position.set(0,0,0); /* la mère est en coordonnées monde */
+      return;
+    }
+    if(p.kind==='mecha'){
+      if(p._tx!==undefined){
+        var mdx=p._tx-p.pos.x,mdy=p._ty-p.pos.y,mdz=p._tz-p.pos.z;
+        if(mdx*mdx+mdy*mdy+mdz*mdz>36)p.pos.set(p._tx,p._ty,p._tz);
+        else{p.pos.x+=mdx*k;p.pos.y+=mdy*k;p.pos.z+=mdz*k;}
+      }
+      p.mesh.position.copy(p.pos);
+      p.mesh.rotation.y=p.yaw;
+      if(p.phase==='eject')p.mesh.rotation.y+=p.age*2.2;
+      animateMechaMesh(p.mesh,p.phase,p.walkPhase,p.moving,p.fireT,t);
       return;
     }
     if(p.kind==='crs'&&p.target){
@@ -10563,10 +11282,251 @@ requestAnimationFrame(function(){setupBackdrop();});
 var clock={_last:performance.now(),getDelta:function(){
   var n=performance.now(),d=(n-this._last)/1000;this._last=n;return d;}};
 var menuAngle=0,hudT=0,adaptEma=0,adaptT=0,lastFrameT=performance.now();
+/* ================= Manette Xbox / PlayStation / Switch =================
+   Gamepad API, mapping standard W3C (boutons 0..16, axes 0..3) :
+   stick gauche = déplacement, stick droit = caméra, boutons du bas/
+   droite/gauche/haut = tirer/sauter/jetpack/vue FPS, LB/RB (L1/R1,
+   L/R) = arme précédente/suivante, LT/RT (L2/R2, ZL/ZR) = zoom mire /
+   tirer en maintenant, Start/Options/+ = pause, Select/Share/- =
+   recentrer la caméra, croix = navigation menus + visée fine.
+   L'affichage des boutons suit la manette détectée dès la première
+   action : Xbox par défaut dans l'aide, PlayStation ✕ ○ □ △,
+   Switch A B X Y à la Nintendo (bouton du bas = B, droite = A).
+   Sans manette, rien ne change : clavier et tactile comme avant. */
+var PAD_LABELS={
+  xbox:{name:'Xbox',fire:'A',jump:'B',jet:'X',view:'Y',prev:'LB',next:'RB',
+    zoom:'LT',fire2:'RT',pause:'Start',center:'Select',stickL:'Stick gauche',
+    stickR:'Stick droit',dpad:'Croix'},
+  playstation:{name:'PlayStation',fire:'✕',jump:'○',jet:'□',view:'△',
+    prev:'L1',next:'R1',zoom:'L2',fire2:'R2',pause:'Options',center:'Share',
+    stickL:'Stick gauche',stickR:'Stick droit',dpad:'Croix'},
+  switch:{name:'Switch',fire:'B',jump:'A',jet:'Y',view:'X',prev:'L',next:'R',
+    zoom:'ZL',fire2:'ZR',pause:'+',center:'−',stickL:'Stick gauche',
+    stickR:'Stick droit',dpad:'Croix'}
+};
+var PAD={type:'xbox',active:false,index:-1,prev:[],navT:0,announced:false,
+  input:{turn:0,move:0,pitchIn:0,jet:false},mock:null};
+function detectPadType(id){
+  var s=String(id||'').toLowerCase();
+  if(/playstation|dualshock|dualsense|sony|054c|wireless controller/.test(s))
+    return 'playstation';
+  if(/nintendo|switch|joy-?con|pro controller|057e/.test(s))
+    return 'switch';
+  return 'xbox'; /* Xbox, Microsoft, 045e, ou inconnu : défaut Xbox */
+}
+function padLabels(){return PAD_LABELS[PAD.type]||PAD_LABELS.xbox;}
+function updatePadUI(){
+  var L=padLabels();
+  var help=$('padHelpLine');
+  if(help)help.innerHTML='🎮 <b>Manette '+L.name+'</b> : '+L.stickL+
+    ' bouger / piloter le PowerMecha · '+L.stickR+' caméra · <b>'+L.fire+
+    '</b> tirer (maintenir = charger) · <b>'+L.jump+'</b> sauter · <b>'+L.jet+
+    '</b> jetpack · <b>'+L.view+'</b> vue FPS · <b>'+L.prev+'/'+L.next+
+    '</b> changer d\'arme · <b>'+L.zoom+'</b> zoom mire · <b>'+L.fire2+
+    '</b> tirer · <b>'+L.pause+'</b> pause · <b>'+L.center+
+    '</b> recentrer la caméra · '+L.dpad+' menus et visée fine';
+  var prompt=$('padPrompt');
+  if(prompt){
+    prompt.classList.toggle('hidden',!PAD.active);
+    if(PAD.active){
+      var mecha=G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot';
+      prompt.textContent='🎮 '+L.name+' · '+L.fire+(mecha?' feu mécha':' tirer')+
+        ' · '+L.jump+' sauter · '+L.jet+' jet · '+L.prev+'/'+L.next+
+        ' arme · '+L.pause+' pause';
+    }
+  }
+}
+function cycleWeapon(dir){
+  if(G.state!=='aim'||!isHumanTurn()||G.paused)return;
+  var ids=WEAPONS.map(function(w){return w.id;})
+    .filter(function(id){return ammoOf(id)>0;});
+  if(!ids.length)return;
+  var i=ids.indexOf(G.weapon);
+  i=(i+dir+ids.length)%ids.length;
+  selectWeapon(ids[i]);
+}
+function padMenuButtons(){
+  var screens=document.querySelectorAll('.screen:not(.hidden)');
+  var out=[];
+  screens.forEach(function(sc){
+    sc.querySelectorAll('button:not(:disabled)').forEach(function(b){
+      if(b.offsetParent!==null)out.push(b);
+    });
+  });
+  return out;
+}
+function padMenuNav(dir){
+  var btns=padMenuButtons();if(!btns.length)return false;
+  var cur=document.activeElement;
+  var i=btns.indexOf(cur);
+  i=i<0?0:(i+dir+btns.length)%btns.length;
+  btns.forEach(function(b){b.classList.remove('padFocus');});
+  btns[i].classList.add('padFocus');
+  btns[i].focus({preventScroll:false});
+  SFX.click();
+  return true;
+}
+function padConfirm(){
+  var btns=padMenuButtons();
+  var cur=document.activeElement;
+  if(btns.indexOf(cur)>=0){cur.click();return true;}
+  if(btns.length){padMenuNav(1);return true;}
+  return false;
+}
+function padCancel(){
+  if(!$('settingsScreen').classList.contains('hidden')){closeSettings();return true;}
+  if(G.paused){closePause();return true;}
+  if(!wepCollapsed){wepCollapsed=true;applyWepCollapse();return true;}
+  return false;
+}
+function padFireDown(){
+  audio();
+  if(G.paused||!$('settingsScreen').classList.contains('hidden')||
+     !$('menu').classList.contains('hidden')||
+     !$('endScreen').classList.contains('hidden')){
+    padConfirm();return;
+  }
+  if(G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&isHumanTurn()){
+    if(isNetGuest())netSend({type:'ev',ev:'mechaFire'});
+    else mechaShoot(G.mecha);
+    return;
+  }
+  if(controlledHuman()&&G.state==='flight'){
+    if(isNetGuest())netSend({type:'ev',ev:'detonate'});
+    else detonateControlled();
+    return;
+  }
+  if(G.state!=='aim'||!isHumanTurn()||!G.active||G.active.ragdoll)return;
+  if(weaponDef(G.weapon).type!=='charge'){
+    if(isNetGuest())guestFire(60);else fire(60);
+  }else{G.charging=true;G.power=0;}
+}
+function padFireUp(){
+  if(G.charging)releaseFire();
+}
+function padJump(){
+  if(G.paused||G.state==='menu'||G.state==='over'){padCancel();return;}
+  if(G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&isHumanTurn()){
+    if(isNetGuest())netSend({type:'ev',ev:'mechaJump'});
+    else if(G.mecha.jet>12){G.mecha.jet-=12;G.mecha.velY=8.2;
+      G.mecha.grounded=false;SFX.jet();}
+    return;
+  }
+  if(controlledHuman()&&G.state==='flight'){
+    if(isNetGuest())netSend({type:'ev',ev:'kamiJump'});else kamiJump();
+    return;
+  }
+  if((G.state==='aim'||G.state==='retreat')&&isHumanTurn()&&
+     G.active&&!G.active.ragdoll&&G.weapon!=='strike'){
+    if(isNetGuest())netSend({type:'ev',ev:'jump'});else jumpWorm(G.active);
+  }
+}
+function pollGamepad(dt){
+  PAD.input={turn:0,move:0,pitchIn:0,jet:false};
+  var gp=null;
+  try{
+    if(PAD.mock)gp=PAD.mock;
+    else if(navigator.getGamepads){
+      var pads=navigator.getGamepads();
+      for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){gp=pads[i];break;}
+    }
+  }catch(e){}
+  if(!gp){
+    if(PAD.active){PAD.active=false;PAD.announced=false;updatePadUI();}
+    PAD.prev=[];
+    return;
+  }
+  var btns=gp.buttons||[],axes=gp.axes||[];
+  function pressed(i){return !!(btns[i]&&(btns[i].pressed||btns[i].value>.45));}
+  function just(i){return pressed(i)&&!PAD.prev[i];}
+  function released(i){return !pressed(i)&&PAD.prev[i];}
+  function axis(i){var v=axes[i]||0;return Math.abs(v)<.16?0:clamp(v,-1,1);}
+  var anyAction=false;
+  for(var b=0;b<btns.length;b++)if(pressed(b))anyAction=true;
+  for(var a=0;a<Math.min(4,axes.length);a++)if(Math.abs(axes[a]||0)>.35)anyAction=true;
+  if(anyAction&&(!PAD.active||PAD.type!==detectPadType(gp.id))){
+    PAD.active=true;PAD.type=detectPadType(gp.id);PAD.index=gp.index;
+    updatePadUI();refreshWeaponBar();
+    if(!PAD.announced){
+      PAD.announced=true;
+      banner('🎮 Manette '+padLabels().name+' détectée !',
+        padLabels().fire+' tirer · '+padLabels().jump+' sauter · '+
+        padLabels().prev+'/'+padLabels().next+' arme','#8ac6ff',true);
+    }
+  }
+  if(!PAD.active){PAD.prev=btns.map(function(x){return !!(x&&(x.pressed||x.value>.45));});return;}
+  /* sticks : gauche déplacement, droit caméra */
+  PAD.input.turn=clamp(-axis(0),-1,1);
+  PAD.input.move=clamp(-axis(1),-1,1);
+  PAD.input.jet=pressed(2);
+  var camX=axis(2),camY=axis(3);
+  if(camX||camY){
+    camYaw-=camX*dt*2.6;
+    camPitch=clamp(camPitch+camY*dt*1.7,-.15,1.25);
+  }
+  /* croix : menus si un écran est ouvert, sinon visée fine / armes */
+  var menuOpen=G.paused||!$('menu').classList.contains('hidden')||
+    !$('endScreen').classList.contains('hidden')||
+    !$('settingsScreen').classList.contains('hidden');
+  PAD.navT-=dt;
+  var navDir=0;
+  if(just(12)||(pressed(12)&&PAD.navT<=0))navDir=-1;
+  if(just(13)||(pressed(13)&&PAD.navT<=0))navDir=1;
+  if(just(14)||(pressed(14)&&PAD.navT<=0))navDir=-1;
+  if(just(15)||(pressed(15)&&PAD.navT<=0))navDir=1;
+  if(navDir&&menuOpen){padMenuNav(navDir);PAD.navT=.22;}
+  else if(navDir&&!wepCollapsed){cycleWeapon(navDir);PAD.navT=.22;}
+  else{
+    if(pressed(12))PAD.input.pitchIn+=1;
+    if(pressed(13))PAD.input.pitchIn-=1;
+    if(just(14))cycleWeapon(-1);
+    if(just(15))cycleWeapon(1);
+  }
+  /* stick gauche dans les menus : navigation verticale */
+  if(menuOpen&&PAD.navT<=0&&Math.abs(axis(1))>.6){
+    padMenuNav(axis(1)>0?1:-1);PAD.navT=.24;
+  }
+  if(just(0)||just(7))padFireDown();
+  if(released(0)||released(7))padFireUp();
+  if(just(1))padJump();
+  if(just(3)&&inMatch()&&!menuOpen)toggleFPS();
+  if(just(4))cycleWeapon(-1);
+  if(just(5))cycleWeapon(1);
+  if(just(6)&&G.weapon==='shotgun'&&G.state==='aim'&&isHumanTurn()){
+    G.zoom=!G.zoom;SFX.pop();refreshWeaponBar();
+  }
+  if(just(8)&&inMatch())centerCamera();
+  if(just(9)){
+    if(!$('settingsScreen').classList.contains('hidden'))closeSettings();
+    else if(G.paused)closePause();
+    else if(inMatch())openPause();
+  }
+  if(just(10)&&inMatch())centerCamera();
+  if(just(11)&&inMatch()){
+    overview=!overview;G.fps=false;
+    $('camBtn').textContent=overview?'◎ Suivi':'◎ Vue';
+    refreshWeaponBar();
+  }
+  /* tir mécha en maintenant le bouton feu */
+  if(G.state==='mecha'&&G.mecha&&G.mecha.phase==='pilot'&&
+     isHumanTurn()&&(pressed(0)||pressed(7))&&!isNetGuest())
+    mechaShoot(G.mecha);
+  PAD.prev=btns.map(function(x){return !!(x&&(x.pressed||x.value>.45));});
+}
+window.addEventListener('gamepadconnected',function(e){
+  /* on attend la première action pour basculer l'affichage,
+     mais on note le type dès la connexion */
+  PAD.type=detectPadType(e.gamepad.id);
+});
+window.addEventListener('gamepaddisconnected',function(){
+  PAD.active=false;PAD.announced=false;updatePadUI();
+});
+
 function frame(){
   requestAnimationFrame(frame);
   try{
     var dt=Math.min(clock.getDelta(),.05);
+    pollGamepad(dt);
     if(G.paused){renderFrame();return;}
     var t=performance.now()*.001;
     var rawDt=Math.min(.6,(performance.now()-lastFrameT)/1000);lastFrameT=performance.now();
@@ -10615,12 +11575,13 @@ function frame(){
       }else{
         /* stick analogique : rotation et avance proportionnelles à la déflexion */
         turn=clamp(((keys.KeyA||keys.KeyQ||keys.ArrowLeft)?1:0)-
-                       ((keys.KeyD||keys.ArrowRight)?1:0)-stick.fx,-1,1);
+                       ((keys.KeyD||keys.ArrowRight)?1:0)-stick.fx+PAD.input.turn,-1,1);
         moveIn=clamp(((keys.KeyW||keys.KeyZ||(keys.ArrowUp&&!shift))?1:0)-
-                         ((keys.KeyS||(keys.ArrowDown&&!shift))?1:0)-stick.fy,-1,1);
-        pitchIn=((held.pitchUp||keys.KeyR||keys.PageUp||(keys.ArrowUp&&shift))?1:0)-
-                    ((held.pitchDown||keys.KeyF||keys.PageDown||(keys.ArrowDown&&shift))?1:0);
-        jetIn=held.jet||keys.Space||keys.KeyJ;
+                         ((keys.KeyS||(keys.ArrowDown&&!shift))?1:0)-stick.fy+PAD.input.move,-1,1);
+        pitchIn=clamp(((held.pitchUp||keys.KeyR||keys.PageUp||(keys.ArrowUp&&shift))?1:0)-
+                    ((held.pitchDown||keys.KeyF||keys.PageDown||(keys.ArrowDown&&shift))?1:0)
+                    +PAD.input.pitchIn,-1,1);
+        jetIn=held.jet||keys.Space||keys.KeyJ||PAD.input.jet;
       }
       if(G.state==='aim'&&G.weapon==='strike'){
         /* le stick et les touches déplacent le marqueur au sol,
@@ -10668,6 +11629,7 @@ function frame(){
       }
     }
     if(G.state==='ai')updateAI(dt);
+    if(G.state==='mecha')updateMecha(dt);
     /* fuite : IA, ou invité déconnecté en attente de resync (son ver
        ne doit pas rester planté sur sa dynamite pendant l'attente) */
     if(G.state==='retreat'&&(isAITurn()||netWaitingFor(G.turnTeam)))
@@ -10779,6 +11741,7 @@ function frame(){
           G.strikeTarget.x,getH(G.strikeTarget.x,G.strikeTarget.z),G.strikeTarget.z))
           .multiplyScalar(.5);
       }
+      else if(G.state==='mecha'&&G.mecha)target=G.mecha.pos.clone().add(new THREE.Vector3(0,2.6,0));
       else if(G.active)target=G.active.pos;
       if(target){
         var desired=target.clone().add(new THREE.Vector3(camOffset.x,2.2,camOffset.z));
@@ -10806,8 +11769,8 @@ function frame(){
     var fpsOn=fpsActive();
     worms.forEach(function(w){
       var hide=fpsOn&&w===G.active;
-      if(w.bodyGroup)w.bodyGroup.visible=!hide;
-      if(w.label)w.label.visible=w.alive&&!hide;
+      if(w.bodyGroup)w.bodyGroup.visible=!hide&&!w.inMecha;
+      if(w.label)w.label.visible=w.alive&&!hide&&!w.inMecha;
       if(w.aim){
         /* en FPS, l'arme passe en bas à droite comme un viewmodel,
            sinon le canon bouche la moitié de l'écran */
@@ -10865,6 +11828,8 @@ window.__W3D={
   netGuestGone:netGuestGone,netAiTakeover:netAiTakeover,
   netWaitingFor:netWaitingFor,netReclaimableTeam:netReclaimableTeam,
   kissTarget:kissTarget,fireLipstick:fireLipstick,
+  firePowerMecha:firePowerMecha,mechaShoot:mechaShoot,PAD:PAD,detectPadType:detectPadType,pollGamepad:pollGamepad,updatePadUI:updatePadUI,cycleWeapon:cycleWeapon,
+  makeMechaMesh:makeMechaMesh,MECHA_DEFS:MECHA_DEFS,
   fireGrapple:fireGrapple,sweepSegment:sweepSegment,
   resolveWormCollisions:resolveWormCollisions,moveWorm:moveWorm,
   getH:getH,aimHit:aimHit,teamAlive:teamAlive,

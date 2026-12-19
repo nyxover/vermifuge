@@ -34,18 +34,15 @@ Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe
 
 ## Arsenal
 
-Bazooka sensible au vent, grenade rebondissante, fusil à mire laser, dynamite, Uzi, minigun, flash-ball (1 point de dégât, mais il rameute 10 CRS qui matraquent la cible en groupe, 3 fois, 22 points de vie par coup de matraque), bombe à grappes, mine de proximité, frappe aérienne à visée au marqueur, Grenade Sainte, Super Mouton volant, banane boomerang, rayon anti-gravité, mouton kamikaze téléguidé, pluie de godasses, solo de basse vibratoire, appel d'agents en lunettes noires, jetpack, hache qui coupe un ver, ennemi ou de sa propre équipe, en deux moitiés jouables, rouge à lèvres qui recrute un ennemi d'un bisou (largages uniquement), grappin pour tirer vers soi un ver, un objet ou un bonus, et « Appelle ta mère » : le ver sort son téléphone en pleurant, sa mère débarque, une fois et demie plus grande, carré blanc à la main, et met une claque du revers de la main au ver visé, qui décolle à vitesse ×10 hors de la carte.
+Bazooka sensible au vent, grenade rebondissante, fusil à mire laser, dynamite, Uzi, minigun, flash-ball (1 point de dégât, mais il rameute 10 CRS qui matraquent la cible en groupe, 3 fois, 22 points de vie par coup de matraque), bombe à grappes, mine de proximité, frappe aérienne à visée au marqueur, Grenade Sainte, Super Mouton volant, banane boomerang, rayon anti-gravité, mouton kamikaze téléguidé, pluie de godasses, solo de basse vibratoire, appel d'agents en lunettes noires, jetpack, hache qui coupe un ver, ennemi ou de sa propre équipe, en deux moitiés jouables, rouge à lèvres qui recrute un ennemi d'un bisou (largages uniquement), grappin pour tirer vers soi un ver, un objet ou un bonus, PowerMecha (largage uniquement : le ver lève le poing, un mécha aléatoire — Gundam, Evangelion, Megazord ou armure D.Va — tombe en parachute à côté de lui et il le pilote 10 secondes, marche qui écrase le terrain, arme propre à chaque mécha, jet limité, éjection en confettis), et « Appelle ta mère » : le ver sort son téléphone en pleurant, sa mère débarque, une fois et demie plus grande, carré blanc à la main, et met une claque du revers de la main au ver visé, qui décolle à vitesse ×10 hors de la carte.
 
 ## Contrôles
 
 - Tactile : stick analogique, barre d'élévation, boutons d'action, menu des armes sur le bord gauche.
 - Clavier : flèches ou ZQSD pour bouger et tourner, R/F pour la visée, V pour le zoom du fusil, C pour la vue FPS, M pour le menu des armes, Échap ou P pour la pause.
+- Manette Xbox, PlayStation (DualShock/DualSense) et Switch (Pro Controller, Joy-Con) : stick gauche pour bouger et piloter le PowerMecha, stick droit pour la caméra, bouton du bas (A / ✕ / B) tirer et valider, bouton de droite (B / ○ / A) sauter et annuler, bouton de gauche (X / □ / Y) jetpack, bouton du haut (Y / △ / X) vue FPS, épaules (LB/RB, L1/R1, L/R) changer d'arme, gâchettes (LT/RT, L2/R2, ZL/ZR) zoom de mire et tir, Start/Options/+ pause, Select/Share/− recentrer la caméra, croix pour naviguer dans les menus et viser fin. Les boutons affichés dans l'aide et à l'écran suivent la manette détectée dès la première action (Xbox par défaut).
 - Paramètres : volume, qualité graphique, sensibilité caméra, temps par tour, vent, aide de trajectoire, secousses d'écran.
 
 ## Sauvegarde
 
 Ce dépôt est la sauvegarde du jeu développé avec Muse. Le fichier `index.html` est l'export complet et autonome de la version jouable.
-
-## Soutien
-
-☕ Soutenir le projet : https://ko-fi.com/nyxover

@@ -46,3 +46,7 @@ Bazooka sensible au vent, grenade rebondissante, fusil à mire laser, dynamite, 
 ## Sauvegarde
 
 Ce dépôt est la sauvegarde du jeu développé avec Muse. Le fichier `index.html` est l'export complet et autonome de la version jouable.
+
+## Soutien
+
+Vermifuge est gratuit. Si le jeu te fait marrer, tu peux soutenir son développement avec un don sur Ko-fi : https://ko-fi.com/nyxover

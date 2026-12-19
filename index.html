@@ -291,6 +291,12 @@
     .playerCard .stepper button{width:50px;height:52px}}
   @media(max-width:560px){.cfgGrid{grid-template-columns:1fr}.cfgRow .cfgLab{font-size:13.5px}}
   .keys b{background:rgba(255,255,255,.16);border-radius:5px;padding:1px 6px;color:#fff}
+  .spoiler{margin-top:12px;border:1.5px dashed rgba(255,217,58,.55);border-radius:14px;background:rgba(0,0,0,.28);overflow:hidden;text-align:left}
+  .spoilerBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:10px 14px;border:0;background:rgba(255,217,58,.12);color:#ffd93a;font-weight:900;font-size:14px;letter-spacing:.14em;cursor:pointer}
+  .spoilerBtn:active{background:rgba(255,217,58,.24)}
+  .spoilerBody{padding:2px 14px 12px;font-size:11.5px;color:#cfe6c8;line-height:1.58;filter:blur(7px);opacity:.55;pointer-events:none;user-select:none;-webkit-user-select:none;transition:filter .35s,opacity .35s}
+  .spoiler.open .spoilerBody{filter:none;opacity:1;pointer-events:auto;user-select:text;-webkit-user-select:text}
+  .spoilerBody b{background:rgba(255,255,255,.16);border-radius:5px;padding:1px 6px;color:#fff}
   /* ---------- pause & paramètres ---------- */
   #pauseScreen{z-index:11}
   #settingsScreen{z-index:12}
@@ -347,16 +353,17 @@
   /* ---------- badges de rendu : DLSS 5 et cinématique, indépendants ---------- */
   #dlssBadge{position:fixed;left:8px;z-index:11;pointer-events:none;
     top:calc(var(--hud-h,96px) + 56px + env(safe-area-inset-top,0px));
-    display:flex;flex-direction:column;align-items:flex-start;gap:6px;
-    font-size:12px;font-weight:900;letter-spacing:.06em}
-  #dlssBadge>span{border-radius:11px;padding:5px 10px}
+    display:flex;flex-direction:column;align-items:flex-start;gap:4px;
+    font-size:10px;font-weight:900;letter-spacing:.06em;opacity:.92;transition:opacity .8s}
+  #dlssBadge.faded{opacity:0}
+  #dlssBadge>span{border-radius:999px;padding:3px 8px}
   #badgeDlss{background:linear-gradient(135deg,rgba(90,40,160,.92),rgba(30,10,70,.92));
     border:1.5px solid rgba(200,154,255,.75);color:#ecd9ff;
     box-shadow:0 4px 16px rgba(90,40,200,.55)}
   #badgeCine{background:linear-gradient(135deg,rgba(146,84,8,.92),rgba(74,38,4,.92));
     border:1.5px solid rgba(255,205,120,.8);color:#ffe9c4;
     box-shadow:0 4px 16px rgba(160,90,10,.5)}
-  #dlssBadge small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.03em;opacity:.82}
+  #dlssBadge small{display:none}
   #labBox{margin-top:12px;text-align:left;border:1.5px dashed rgba(200,154,255,.45);
     border-radius:16px;background:rgba(60,25,110,.18);overflow:hidden}
   #labBox summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:900;
@@ -617,6 +624,22 @@
   <div class="card">
     <h1>VERMIFUGE</h1>
     <p>Jusqu'à six équipes de vers, humaines et artificielles mélangées, une île qui vole en éclats, et un bazooka. 🗺️ Chaque partie génère une nouvelle île procédurale. Les largages parachutés pleuvent plus fort : Grenade Sainte, Super Mouton, minigun, flash-ball qui rameute 10 CRS, hache qui coupe un ver en deux, PowerMecha pilotable 10 secondes, et même « Appelle ta mère »… Attention, des mines — vraies et factices — sont déjà semées sur l'île, et la mort subite guette les parties trop longues&nbsp;!</p>
+    <div class="spoiler" id="weaponsSpoiler">
+      <button type="button" class="spoilerBtn" id="spoilerBtn" aria-expanded="false" aria-controls="spoilerBody">⚠️ SPOILER ALERT — les armes, clique pour démasquer</button>
+      <div class="spoilerBody" id="spoilerBody" aria-hidden="true">
+      🎒 Armes : petite pastille discrète sur le bord gauche, le panneau s'ouvre sur le côté sans cacher l'action<br>
+      ✈️ <b>Frappe aérienne</b> : déplace le marqueur au sol au stick ou touche la carte, puis <b>FRAPPER</b> &nbsp;·&nbsp; 🪓 la <b>hache</b> coupe un ver en deux moitiés jouables — ennemi, allié de ta propre équipe, ou toi-même !<br>
+      Fusil : la mire suit ton point d'impact, <b>🔭</b> zoome pour viser fin<br>
+      🐑 Super Mouton : le <b>stick</b> pilote en vol (◀ ▶ virer, ▲ ▼ monter / descendre), <b>TIRER</b> pour exploser · 🐏 Kamikaze : stick pour courir, sauter, <b>TIRER</b><br>
+      🔥 Jetpack (sous la barre d'élévation) : maintiens le bouton (ou <b>Espace</b>/<b>J</b>) pour voler, carburant limité par tour, sans consommer ton attaque<br>
+      🪝 <b>Grappin</b> : arme du menu, accroche un ver, un baril ou une caisse et tire-le vers toi — ça consomme ton attaque<br>
+      🤖 <b>PowerMecha</b> (largage) : poing en l'air, un mécha aléatoire (Gundam, Evangelion, Megazord ou armure D.Va) tombe du ciel et tu le pilotes <b>10 secondes</b> : stick/ZQSD pour marcher en écrasant le terrain, <b>TIRER</b> pour son arme, <b>Espace</b> jet limité, puis éjection en confettis<br>
+      🔥 <b>Minigun</b> : rafale de 24 balles, ça arrose · 📞 <b>Appelle ta mère</b> (largage) : vise un ver ennemi, sors le téléphone en pleurant, et maman vient lui mettre une claque du revers de la main, vitesse ×10, direction la sortie de la carte&nbsp;!<br>
+      🧨💥 <b>Dynamite ou mine posée</b> : tu gardes le contrôle <b>3 secondes pour fuir</b> (stick, saut et jetpack) avant la fin de ton tour<br>
+      👮 <b>Flash-ball</b> : 1 PV de dégâts à l'impact… mais <b>10 CRS</b> débarquent et matraquent la cible en groupe, <b>3 volées de 22 PV</b><br>
+      💥 Des <b>mines</b> sont déjà sur l'île, et certaines sont <b>factices</b> : impossible de les distinguer avant le « clic »…
+      </div>
+    </div>
     <div class="rowLabel">Joueurs</div>
     <div class="playersGrid" id="playersGrid">
       <div class="playerCard" id="humansCard"><div class="cfgLab">👤 Humains<small id="humansSub">même écran, à tour de rôle</small></div>
@@ -692,22 +715,11 @@
       🕹️ Petit <b>stick analogique</b> : ◀ ▶ tourner, ▲ ▼ avancer / reculer — pousse doucement pour bouger au millimètre, à fond pour sprinter &nbsp;<b>⤒</b> sauter<br>
       🎚️ <b>Barre d'élévation</b> à droite : glisse le doigt pour régler l'angle au degré près (↗ ↘ tap = 1°, maintien = défilement) &nbsp;·&nbsp; maintiens <b>TIRER</b> pour charger<br>
       🎯 <b>Vue FPS</b> à tout moment de ton tour (bouton ou <b>C</b>) : déplace-toi, vise et tire en première personne, re-bascule quand tu veux<br>
-      ✈️ <b>Frappe aérienne</b> : déplace le marqueur au sol au stick ou touche la carte, puis <b>FRAPPER</b> &nbsp;·&nbsp; 🪓 la <b>hache</b> coupe un ver en deux moitiés jouables — ennemi, allié de ta propre équipe, ou toi-même !<br>
       🌐 <b>Déconnexion en ligne</b> : si un invité décroche, la partie attend sa resynchronisation (il rejoint avec le même code et reprend son équipe) avant de passer le relais à une IA<br>
-      🎒 Armes : petite pastille discrète sur le bord gauche, le panneau s'ouvre sur le côté sans cacher l'action<br>
-      Fusil : la mire suit ton point d'impact, <b>🔭</b> zoome pour viser fin<br>
-      🐑 Super Mouton : le <b>stick</b> pilote en vol (◀ ▶ virer, ▲ ▼ monter / descendre), <b>TIRER</b> pour exploser · 🐏 Kamikaze : stick pour courir, sauter, <b>TIRER</b><br>
-      🔥 Jetpack (sous la barre d'élévation) : maintiens le bouton (ou <b>Espace</b>/<b>J</b>) pour voler, carburant limité par tour, sans consommer ton attaque<br>
-      🪝 <b>Grappin</b> : arme du menu, accroche un ver, un baril ou une caisse et tire-le vers toi — ça consomme ton attaque<br>
       👥 <b>Joueurs</b> : 1 à 4 humains sur le même écran et 0 à 4 IA (6 équipes max), chacune sa couleur, ses vers et, pour les IA, sa difficulté. Les tours tournent entre toutes les équipes, la dernière debout gagne<br>
       🌐 <b>En ligne</b> : l'hôte crée la partie, donne son code unique, et tout le monde rejoint avec ce même code (jusqu'à 6 équipes, IA en complément)<br>
       🪂 Ramasse les largages d'armes · menu des armes repliable (bouton ou <b>M</b>) · en fin de partie, l'eau monte&nbsp;!<br>
-      🤖 <b>PowerMecha</b> (largage) : poing en l'air, un mécha aléatoire (Gundam, Evangelion, Megazord ou armure D.Va) tombe du ciel et tu le pilotes <b>10 secondes</b> : stick/ZQSD pour marcher en écrasant le terrain, <b>TIRER</b> pour son arme, <b>Espace</b> jet limité, puis éjection en confettis<br>
-      🔥 <b>Minigun</b> : rafale de 24 balles, ça arrose · 📞 <b>Appelle ta mère</b> (largage) : vise un ver ennemi, sors le téléphone en pleurant, et maman vient lui mettre une claque du revers de la main, vitesse ×10, direction la sortie de la carte&nbsp;!<br>
-      🧨💥 <b>Dynamite ou mine posée</b> : tu gardes le contrôle <b>3 secondes pour fuir</b> (stick, saut et jetpack) avant la fin de ton tour<br>
-      👮 <b>Flash-ball</b> : 1 PV de dégâts à l'impact… mais <b>10 CRS</b> débarquent et matraquent la cible en groupe, <b>3 volées de 22 PV</b><br>
       ☠️ <b>Mort subite</b> : si la partie dure trop longtemps <b>ou</b> qu'il ne reste que deux équipes et que l'une a perdu <b>85 % de ses PV</b>, un événement catastrophique aléatoire frappe l'île (tsunami, météorites, foudre ou séisme), puis l'eau monte et les catastrophes reviennent<br>
-      💥 Des <b>mines</b> sont déjà sur l'île, et certaines sont <b>factices</b> : impossible de les distinguer avant le « clic »…<br>
       🎥 <b>Caméra libre</b> : glisse pour orbiter où tu veux pendant ton tour — tourner ton ver ne la fait pas pivoter. À chaque début de tour, elle revient par défaut derrière le ver actif, en troisième personne. Deux doigts (ou clic droit / Maj+glisser) pour déplacer le point de vue, pincement / molette pour zoomer, <b>⌖ Ver</b> ou double-tap tactile pour recentrer derrière ton ver, <b>◎ Vue</b> vue d'ensemble. 🖱️ <b>Sur PC : double-clic</b> = caméra souris (curseur masqué, la souris tourne autour du ver comme dans un jeu 3D), re-double-clic ou <b>Échap</b> pour retrouver le curseur et les boutons (TIRER, armes…)<br>
       🪱 <b>Vers polymorphes</b> : dans chaque équipe, taille, corpulence, accessoire (lunettes, moustache, bandana, bonnet…) et expression différents pour chaque ver, tirés à chaque partie — et un <b>ahuri</b> par équipe, gros yeux globuleux et énorme museau brillant, qui regarde de travers<br>
       🏆 En fin de partie, <b>palmarès</b> aux titres tirés au sort : joueur le plus con, le plus d'extrême droite, le plus précis, le plus bourré… chaque ligne aux couleurs du coupable. Les vers causent (voix pitchées mais humaines) en début et fin de tour, et les armes gigotent quand on marche avec — le mouton surtout. 🐑<br>
@@ -1692,13 +1704,13 @@ var compMat=new THREE.ShaderMaterial({vertexShader:QUAD_VERT,depthTest:false,dep
        turquoise, hautes lumières dorées, courbe en S, vignette chaude */
     'if(cine>.5){'+
     'float l2=dot(col,vec3(.2126,.7152,.0722));'+
-    'col=mix(vec3(l2),col,1.3);'+
-    'col*=vec3(1.06,1.0,.92);'+
+    'col=mix(vec3(l2),col,1.12);'+
+    'col*=vec3(1.03,1.0,.96);'+
     'col+=vec3(0.,.032,.048)*(1.-smoothstep(0.,.55,l2));'+
     'col+=vec3(.05,.027,0.)*smoothstep(.55,1.,l2);'+
-    'col=mix(col,col*col*(3.-2.*col),.3);'+
-    'col=(col-.5)*1.06+.52;'+
-    'col*=1.-.15*smoothstep(.55,1.05,edge);'+
+    'col=mix(col,col*col*(3.-2.*col),.14);'+
+    'col=(col-.5)*1.02+.505;'+
+    'col*=1.-.07*smoothstep(.55,1.05,edge);'+
     '}else{'+
     'float lum=dot(col,vec3(.2126,.7152,.0722));'+
     'col=mix(vec3(lum),col,1.08);col=(col-.5)*1.045+.5;}'+
@@ -2055,9 +2067,9 @@ var cactusTex=canvasTex(128,256,function(g,w,h){
 var bladeTex=canvasTex(128,128,function(g,w,h){
   var rng=mulberry32(2026);
   g.clearRect(0,0,w,h);
-  for(var i=0;i<34;i++){
+  for(var i=0;i<22;i++){
     var x0=w*.5+(rng()-.5)*w*.72,lean=(rng()-.5)*44,hh=h*(.55+rng()*.45);
-    var bw=2.6+rng()*2.6;
+    var bw=1.3+rng()*1.4;
     var grad=g.createLinearGradient(0,h,0,h-hh);
     grad.addColorStop(0,'rgba(196,220,190,1)');
     grad.addColorStop(1,'rgba(255,255,240,1)');
@@ -2103,7 +2115,7 @@ var bladeMesh=(function(){
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   geo.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
   geo.setIndex(idx);
-  var mat=new THREE.MeshStandardMaterial({map:bladeTex,alphaTest:.42,
+  var mat=new THREE.MeshStandardMaterial({map:bladeTex,alphaTest:.3,
     side:THREE.DoubleSide,roughness:.92,metalness:0});
   mat.userData.cineKind='foliage';
   mat.onBeforeCompile=function(sh){
@@ -2526,9 +2538,9 @@ function scatterProps(){
     if(Math.abs(getH(x+1,z)-h)>1.1||Math.abs(getH(x,z+1)-h)>1.1)return false;
     _dummy.position.set(x,h-.03,z);
     _dummy.rotation.set(0,srand(0,TAU),0);
-    var bs=srand(.75,1.45);_dummy.scale.set(bs,bs*srand(.85,1.55),bs);
+    var bs=srand(.42,.78);_dummy.scale.set(bs,bs*srand(.7,1.05),bs); /* brins fins, pas des lames géantes */
     _dummy.updateMatrix();bladeMesh.setMatrixAt(idx,_dummy.matrix);
-    gCol.setHSL(srand(theme.hue[0],theme.hue[1]+.02),srand(.6,.85),srand(.26,.42));
+    gCol.setHSL(srand(theme.hue[0],theme.hue[1]+.02),srand(.38,.58),srand(.3,.44));
     bladeMesh.setColorAt(idx,gCol);
     return true;
   });
@@ -2710,7 +2722,8 @@ function makeLabel(w){
   var c=document.createElement('canvas');c.width=256;c.height=80;
   var tex=new THREE.CanvasTexture(c);
   var spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
-  spr.scale.set(4.6,1.44,1);spr.position.y=3.35;spr.renderOrder=10;
+  var labS=(window.innerWidth<700||window.innerHeight>window.innerWidth)?2.9:3.7;
+  spr.scale.set(labS,labS*.3125,1);spr.position.y=3.35;spr.renderOrder=10;
   w.labelCanvas=c;w.labelTex=tex;
   drawLabel(w);
   return spr;
@@ -10896,6 +10909,13 @@ function closeSettings(){
   $('settingsScreen').classList.add('hidden');
   if(!G.paused)focusGame();
 }
+$('spoilerBtn').addEventListener('click',function(){
+  var box=$('weaponsSpoiler'),open=box.classList.toggle('open');
+  this.setAttribute('aria-expanded',open?'true':'false');
+  $('spoilerBody').setAttribute('aria-hidden',open?'false':'true');
+  this.textContent=open?'⚠️ SPOILER ALERT — les armes (clique pour remasquer)':'⚠️ SPOILER ALERT — les armes, clique pour démasquer';
+  audio();SFX.pop();
+});
 $('btnMenuSettings').addEventListener('click',function(){$('btnMenuSettings').blur();openSettings();});
 $('btnPauseSettings').addEventListener('click',function(){$('btnPauseSettings').blur();openSettings();});
 $('btnSettingsBack').addEventListener('click',function(){audio();$('btnSettingsBack').blur();SFX.pop();closeSettings();});
@@ -10924,10 +10944,9 @@ function applyQuality(){
   renderer.setPixelRatio(Math.max(1,base*factor));
   postOn=(q!=='low'||SET.dlss||SET.cine)&&adaptLevel<3;
   if(postOn&&!rtScene)createPost();
-  bloomStrength=(q==='high'?.8:.6)*(adaptLevel>=2?.7:1)*(SET.cine?1.3:1);
-  brightMat.uniforms.threshold.value=SET.cine?.5:.62;
-  dofAmount=(q==='high'&&adaptLevel<1)?.85:
-    (SET.cine&&adaptLevel<1)?.8:0;
+  bloomStrength=(q==='high'?.8:.6)*(adaptLevel>=2?.7:1)*(SET.cine?1.05:1);
+  brightMat.uniforms.threshold.value=SET.cine?.6:.62;
+  dofAmount=(q==='high'&&adaptLevel<1&&!IS_TOUCH)?.6:0; /* DOF = flou moche sur mobile, coupé au tactile */
   sun.castShadow=q!=='low';
   var shadowSize=(q==='high'&&adaptLevel<2)?2048:1024;
   if(sun.shadow.mapSize.x!==shadowSize){
@@ -10938,12 +10957,12 @@ function applyQuality(){
     var samples=q==='high'?2:0;
     if(rtScene.samples!==samples){rtScene.samples=samples;rtScene.dispose();}
   }
-  var gf=(SET.cine?1:grassFraction())*(adaptLevel>=2?.6:1);
+  var gf=(SET.cine?.32:grassFraction())*(adaptLevel>=2?.6:1); /* cônes discrets en cinématique */
   grassMesh.count=Math.floor(grassPlaced*gf);
   flowerMesh.count=Math.floor(flowerPlaced*gf);
   bushMesh.count=Math.floor(bushPlaced*gf);
   pebbleMesh.count=Math.floor(pebblePlaced*gf);
-  bladeMesh.count=Math.floor(bladePlaced*(adaptLevel>=2?.5:1));
+  bladeMesh.count=Math.floor(bladePlaced*(IS_TOUCH?.5:1)*(adaptLevel>=2?.5:1));
   dandeStem.count=dandeHead.count=Math.floor(dandePlaced*(adaptLevel>=2?.6:1));
   resize();
 }
@@ -10980,17 +10999,17 @@ var cineTexCache={};
    luminance claire pour multiplier les couleurs de sommets du thème */
 var cineTerrainTex=canvasTex(512,512,function(g,w,h){
   var rng=mulberry32(600613);
-  g.fillStyle='#eef2e2';g.fillRect(0,0,w,h);
+  g.fillStyle='#e6ead8';g.fillRect(0,0,w,h);
   for(var i=0;i<260;i++){ /* plaques de terre / herbe sèche */
     g.fillStyle='rgba('+(150+rng()*60|0)+','+(125+rng()*45|0)+',70,'+
       (0.05+rng()*0.1).toFixed(3)+')';
     g.beginPath();g.ellipse(rng()*w,rng()*h,14+rng()*46,8+rng()*26,rng()*3,0,TAU);g.fill();
   }
-  for(var b=0;b<15000;b++){ /* brins */
+  for(var b=0;b<9000;b++){ /* brins */
     var x=rng()*w,y=rng()*h,len=4+rng()*9,lean=(rng()-.5)*5;
     var grn=120+rng()*110|0;
     g.strokeStyle='rgba('+(grn*.55|0)+','+grn+','+(grn*.38|0)+','+
-      (0.35+rng()*0.5).toFixed(3)+')';
+      (0.18+rng()*0.3).toFixed(3)+')';
     g.lineWidth=.9+rng()*1.3;
     g.beginPath();g.moveTo(x,y);g.lineTo(x+lean,y-len);g.stroke();
   }
@@ -11006,7 +11025,7 @@ var cineTerrainTex=canvasTex(512,512,function(g,w,h){
     g.fillStyle=rng()<.55?'rgba(255,252,240,.9)':'rgba(255,214,64,.9)';
     g.beginPath();g.arc(rng()*w,rng()*h,1.2+rng()*1.6,0,TAU);g.fill();
   }
-},36,36);
+},18,18);
 cineTerrainTex.anisotropy=8;
 /* peau « régénérée » : pêche rosée très lisse, segments en dégradés
    doux (ombre + reflet), joues, presque aucun grain */
@@ -11090,7 +11109,7 @@ function cineTransformMaterial(m,on){
     if(m.roughness!==undefined){
       var ro=(orig.roughness===undefined?.8:orig.roughness);
       /* le mat reste mat (herbe, bois), le brillant devient miroir doux */
-      m.roughness=slot==='wormSkin'?.16:
+      m.roughness=slot==='wormSkin'?.34:
         slot==='water'?.07:
         slot==='terrain'?.8:
         slot==='helmet'?.13:
@@ -11105,21 +11124,21 @@ function cineTransformMaterial(m,on){
       else if(slot==='barrel')m.metalness=.28;
     }
     if(m.envMapIntensity!==undefined)
-      m.envMapIntensity=Math.min(2.3,(orig.envMapIntensity||1)*(slot?2:1.55));
+      m.envMapIntensity=Math.min(1.5,(orig.envMapIntensity||1)*(slot?1.35:1.15));
     if(m.color&&orig.color!==null){
       if(slot&&CINE_SLOT_COLOR[slot]!==undefined)
         m.color.setHex(CINE_SLOT_COLOR[slot]);
       else{
         var c=new THREE.Color(orig.color),hsl={};
         c.getHSL(hsl);
-        c.setHSL(hsl.h,Math.min(1,hsl.s*1.38+.05),
-          Math.min(.74,hsl.l*1.05+.015));
+        c.setHSL(hsl.h,Math.min(1,hsl.s*1.12+.02),
+          Math.min(.72,hsl.l*1.02+.008));
         m.color.copy(c);
       }
     }
     if(m.clearcoat!==undefined){ /* peau de ver : vernis Pixar */
-      m.clearcoat=1;m.clearcoatRoughness=.08;
-      if(m.sheen!==undefined)m.sheen=.5;
+      m.clearcoat=.45;m.clearcoatRoughness=.32;
+      if(m.sheen!==undefined)m.sheen=.25;
     }
     if(kind==='foliage'&&m.flatShading){
       m.flatShading=false;m.needsUpdate=true; /* feuillage en boules douces */
@@ -11132,7 +11151,7 @@ function cineTransformMaterial(m,on){
     if(tex&&m.map!==tex){
       m.map=tex;
       if(slot==='terrain'||slot==='wormSkin'){
-        m.bumpMap=tex;m.bumpScale=slot==='terrain'?.16:.1;
+        m.bumpMap=tex;m.bumpScale=slot==='terrain'?.05:.05;
       }
       m.needsUpdate=true;
     }
@@ -11193,17 +11212,17 @@ function cineApplyToObject(root){
    les valeurs « off » sont celles d'origine, au chiffre près */
 function applyCineLook(on){
   sun.color.setHex(on?0xffdfae:0xfff0d4);
-  sun.intensity=on?3.55:3.1;
+  sun.intensity=on?3.2:3.1;
   hemiLight.color.setHex(on?0xcfeaff:0xbfe3ff);
   hemiLight.groundColor.setHex(on?0x6fae4e:0x5d8a4a);
-  hemiLight.intensity=on?.95:.72;
+  hemiLight.intensity=on?.84:.72;
   fillLight.color.setHex(on?0xa8d8ff:0x9fc8ff);
-  fillLight.intensity=on?.7:.55;
+  fillLight.intensity=on?.62:.55;
   scene.fog.color.setHex(on?0xc4e8ee:0xb8dcee);
   scene.fog.near=on?115:105;scene.fog.far=on?330:300;
   scene.background.setHex(on?0x7ec3ea:0x8ec9e8);
-  renderer.toneMappingExposure=on?1.24:1.12;
-  if('environmentIntensity' in scene)scene.environmentIntensity=on?.8:.5;
+  renderer.toneMappingExposure=on?1.13:1.12;
+  if('environmentIntensity' in scene)scene.environmentIntensity=on?.62:.5;
   if(skyMat)skyMat.uniforms.cine.value=on?1:0;
   cloudMats.forEach(function(m){
     m.opacity=Math.min(.92,m.userData.baseOp*(on?1.45:1));
@@ -11212,8 +11231,13 @@ function applyCineLook(on){
   bladeMesh.visible=on;
   dandeStem.visible=on;dandeHead.visible=on;
 }
+var badgeTimer=null;
 function updateRenderBadge(){
   $('dlssBadge').classList.toggle('hidden',!SET.dlss&&!SET.cine);
+  $('dlssBadge').classList.remove('faded');
+  if(badgeTimer)clearTimeout(badgeTimer);
+  if(SET.dlss||SET.cine)badgeTimer=setTimeout(function(){
+    $('dlssBadge').classList.add('faded');},3500);
   $('badgeDlss').classList.toggle('hidden',!SET.dlss);
   $('badgeCine').classList.toggle('hidden',!SET.cine);
   $('badgeCineSub').textContent=SET.dlss?

@@ -4,7 +4,9 @@ Jeu d'artillerie tour par tour en 3D, jouable directement dans le navigateur, su
 
 ## Jouer
 
-Ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe quel serveur statique. Aucune installation, aucune dépendance à télécharger : tout tient dans un seul fichier.
+- **Sur itch.io** : https://nyxover.itch.io/vermifuge
+- **Sur GitHub Pages** : https://nyxover.github.io/vermifuge/
+- **En local** : ouvre `index.html` dans un navigateur moderne, ou sers le dossier avec n'importe quel serveur statique. Aucune installation, aucune dépendance à télécharger : tout tient dans un seul fichier.
 
 ## Modes
 
@@ -49,4 +51,8 @@ Ce dépôt est la sauvegarde du jeu développé avec Muse. Le fichier `index.htm
 
 ## Soutien
 
-Vermifuge est gratuit. Si le jeu te fait marrer, tu peux soutenir son développement avec un don sur Ko-fi : https://ko-fi.com/nyxover
+Vermifuge est gratuit, paye ce que tu veux sur itch.io : https://nyxover.itch.io/vermifuge
+
+Si le jeu te fait marrer, tu peux aussi soutenir son développement avec un don sur Ko-fi : https://ko-fi.com/nyxover
+
+Rewards itch.io : ton nom dans les crédits du jeu dès 5 €, propose une arme délirante dès 10 €, intégrée dans une prochaine vague si elle colle au jeu, avec ton nom à côté dans les crédits.

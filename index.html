@@ -1587,8 +1587,11 @@ var skyMat=null;
       'col=mix(col,zen,smoothstep(.12,.65,h));'+
       'col=mix(mix(vec3(.62,.78,.88),vec3(.55,.82,.88),cine),col,smoothstep(-.12,.015,h));'+
       'float sa=max(dot(d,sunDir),0.);'+
-      'col+=vec3(1.,.82,.55)*(pow(sa,14.)*(.28+.3*cine)+pow(sa,160.)*(.85+.5*cine));'+
-      'col+=vec3(3.2,2.9,2.4)*smoothstep(.99925,.99965,sa);'+
+      /* halo contenu en cinématique : en FPS il ne doit pas boucher la visée */
+      'col+=vec3(1.,.82,.55)*(pow(sa,14.)*(.28+.1*cine)+pow(sa,160.)*(.85+.1*cine));'+
+      /* disque solaire : HDR modéré en cinématique (était 3,2 : cœur noir
+         façon éclipse après grade + bloom énorme en FPS) */
+      'col+=vec3(3.2,2.9,2.4)*(1.-.5*cine)*smoothstep(.99925,.99965,sa);'+
       'gl_FragColor=vec4(col,1.);}'
   });
   scene.add(new THREE.Mesh(new THREE.SphereGeometry(340,32,18),skyMat));
@@ -1666,9 +1669,13 @@ var quadMesh=new THREE.Mesh(new THREE.PlaneGeometry(2,2),null);
 quadMesh.frustumCulled=false;quadScene.add(quadMesh);
 var QUAD_VERT='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 var brightMat=new THREE.ShaderMaterial({vertexShader:QUAD_VERT,depthTest:false,depthWrite:false,
-  uniforms:{tDiffuse:{value:null},threshold:{value:.62}},
-  fragmentShader:'varying vec2 vUv;uniform sampler2D tDiffuse;uniform float threshold;'+
+  uniforms:{tDiffuse:{value:null},threshold:{value:.62},cine:{value:0}},
+  fragmentShader:'varying vec2 vUv;uniform sampler2D tDiffuse;uniform float threshold;uniform float cine;'+
     'void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;'+
+    /* cinématique : les reflets soleil sur l'eau quasi-miroir dépassent
+       largement 1 en HDR ; sans plafond, le bloom en fait de grosses
+       taches façon lave. Plafond doux, performance inchangée. */
+    'if(cine>.5)c=min(c,vec3(1.6));'+
     'float l=dot(c,vec3(.2126,.7152,.0722));'+
     'float s=smoothstep(threshold,threshold+.5,l);'+
     'gl_FragColor=vec4(c*s,1.);}'});
@@ -1703,12 +1710,17 @@ var compMat=new THREE.ShaderMaterial({vertexShader:QUAD_VERT,depthTest:false,dep
     /* mode cinématique : grade Pixar × UE5 — saturation riche, ombres
        turquoise, hautes lumières dorées, courbe en S, vignette chaude */
     'if(cine>.5){'+
+    /* épaule HDR : au-delà de 1, compression douce et monotone.
+       Sans elle, la courbe en S ci-dessous devient négative vers
+       2,5-3 (reflets d'eau, disque solaire, explosions) et le cœur
+       des hautes lumières vire au noir entouré de rouge/jaune. */
+    'col=col/(1.+max(col-vec3(1.),vec3(0.))*.55);'+
     'float l2=dot(col,vec3(.2126,.7152,.0722));'+
     'col=mix(vec3(l2),col,1.12);'+
     'col*=vec3(1.03,1.0,.96);'+
     'col+=vec3(0.,.032,.048)*(1.-smoothstep(0.,.55,l2));'+
     'col+=vec3(.05,.027,0.)*smoothstep(.55,1.,l2);'+
-    'col=mix(col,col*col*(3.-2.*col),.14);'+
+    'vec3 sc=clamp(col,vec3(0.),vec3(1.));col=mix(col,sc*sc*(3.-2.*sc),.14);'+
     'col=(col-.5)*1.02+.505;'+
     'col*=1.-.07*smoothstep(.55,1.05,edge);'+
     '}else{'+
@@ -1736,6 +1748,7 @@ function renderFrame(){
   if(!postOn||!rtScene){renderer.setRenderTarget(null);renderer.render(scene,camera);return;}
   renderer.setRenderTarget(rtScene);renderer.render(scene,camera);
   brightMat.uniforms.tDiffuse.value=rtScene.texture;
+  brightMat.uniforms.cine.value=SET.cine?1:0;
   quadMesh.material=brightMat;
   renderer.setRenderTarget(rtBloomA);renderer.render(quadScene,quadCam);
   for(var i=0;i<2;i++){
@@ -3629,6 +3642,7 @@ function makeWormMesh(team,idx,prof){
     var mount=new THREE.Mesh(new THREE.BoxGeometry(.06,.12,.1),
       new THREE.MeshStandardMaterial({color:0x22262a,roughness:.45,metalness:.5}));
     mount.position.set(0,.18,.82);w.add(cineOnly(mount));
+    w.position.set(.38,-.14,.38); /* tenu sur le côté, hors de la tête */
     aim.add(w);weapons.bazooka=w;
   })();
   (function(){ /* grenade */
@@ -3673,6 +3687,7 @@ function makeWormMesh(team,idx,prof){
     var bead=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),
       new THREE.MeshStandardMaterial({color:0xff7a2e,emissive:0xa83c00,emissiveIntensity:.8,roughness:.4}));
     bead.position.set(0,.19,1.42);w.add(bead);
+    w.position.set(.26,-.1,.22);
     aim.add(w);weapons.shotgun=w;
   })();
   (function(){ /* dynamite */
@@ -3698,6 +3713,7 @@ function makeWormMesh(team,idx,prof){
     grip.position.set(0,-.2,.14);grip.rotation.x=.35;w.add(grip);
     var sight=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,.04),darkM);
     sight.position.set(0,.18,.8);w.add(sight);
+    w.position.set(.24,-.08,.18);
     aim.add(w);weapons.uzi=w;
   })();
   (function(){ /* minigun : faisceau de 6 canons rotatifs */
@@ -3736,6 +3752,7 @@ function makeWormMesh(team,idx,prof){
       new THREE.MeshStandardMaterial({color:0x5a4028,roughness:.75}));
     grip.position.set(0,-.3,.05);grip.rotation.x=.3;w.add(grip);
     w.userData.spin=spin;
+    w.position.set(.3,-.12,.25);
     aim.add(w);weapons.minigun=w;
   })();
   (function(){ /* lanceur flash-ball (LBD) : gros canon, balle blanche visible */
@@ -3761,6 +3778,7 @@ function makeWormMesh(team,idx,prof){
     var badge=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.04,14),
       new THREE.MeshStandardMaterial({color:0xf2c230,roughness:.3,metalness:.8}));
     badge.rotation.z=Math.PI/2;badge.position.set(.14,.02,-.1);w.add(badge);
+    w.position.set(.28,-.1,.45);
     aim.add(w);weapons.flashball=w;
   })();
   (function(){ /* bombe grappe */
@@ -3833,6 +3851,7 @@ function makeWormMesh(team,idx,prof){
     var orb=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),
       new THREE.MeshStandardMaterial({color:0xb8f4ff,emissive:0x59d6e8,emissiveIntensity:2.2,roughness:.2}));
     orb.position.z=1.06;w.add(orb);w.userData.orb=orb;
+    w.position.set(.24,-.06,.18);
     aim.add(w);weapons.gravray=w;
   })();
   (function(){ /* mouton kamikaze */
@@ -3880,6 +3899,7 @@ function makeWormMesh(team,idx,prof){
     var hook=new THREE.Mesh(new THREE.ConeGeometry(.14,.42,10),
       new THREE.MeshStandardMaterial({color:0xc8d2da,roughness:.3,metalness:.85}));
     hook.rotation.x=Math.PI/2;hook.position.z=1.05;w.add(hook);
+    w.position.set(.22,-.06,.15);
     aim.add(w);weapons.grapple=w;
   })();
   (function(){ /* téléphone des agents */
@@ -11110,7 +11130,7 @@ function cineTransformMaterial(m,on){
       var ro=(orig.roughness===undefined?.8:orig.roughness);
       /* le mat reste mat (herbe, bois), le brillant devient miroir doux */
       m.roughness=slot==='wormSkin'?.34:
-        slot==='water'?.07:
+        slot==='water'?.13:
         slot==='terrain'?.8:
         slot==='helmet'?.13:
         slot==='jetpack'?.18:
@@ -11144,7 +11164,7 @@ function cineTransformMaterial(m,on){
       m.flatShading=false;m.needsUpdate=true; /* feuillage en boules douces */
     }
     if(slot==='water'){
-      if(m.normalScale)m.normalScale.set(.55,.55);
+      if(m.normalScale)m.normalScale.set(.42,.42);
       m.opacity=.9;
     }
     var tex=slot?cineSlotTexture(slot):null;
@@ -11798,7 +11818,7 @@ function frame(){
       if(w.aim){
         /* en FPS, l'arme passe en bas à droite comme un viewmodel,
            sinon le canon bouche la moitié de l'écran */
-        if(hide){w.aim.position.x=.58;w.aim.position.z=.05;w.aim.scale.setScalar(.78);}
+        if(hide){w.aim.position.x=.3;w.aim.position.z=.05;w.aim.scale.setScalar(.78);}
         else{w.aim.position.x=.34;w.aim.position.z=.25;w.aim.scale.setScalar(1);}
       }
     });

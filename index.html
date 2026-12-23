@@ -7112,7 +7112,9 @@ function updateMecha(dt){
     }
   }
   p.mesh.position.copy(p.pos);
-  p.mesh.rotation.y=p.yaw;
+  if(p.phase!=='eject')p.mesh.rotation.y=p.yaw;
+  p.mesh.rotation.x=0;
+  if(p.phase!=='drop'&&p.phase!=='eject')p.mesh.rotation.z=0;
   animateMechaMesh(p.mesh,p.phase,p.walkPhase,p.moving,p.fireT,now);
   return true;
 }
@@ -7970,6 +7972,10 @@ function updateProjectiles(dt){
   var anyLeft=false;
   for(var i=projectiles.length-1;i>=0;i--){
     var p=projectiles[i];
+    /* le PowerMecha voyage dans projectiles pour le snapshot réseau,
+       mais il est simulé par updateMecha : jamais de gravité, de rebond
+       ni de culbute de grenade ici, sinon il tourne sur lui-même */
+    if(p.kind==='mecha'){anyLeft=true;continue;}
     if(p.delay>0){p.delay-=dt;p.mesh.visible=p.delay<=0;anyLeft=true;continue;}
     p.age+=dt;
     if(p.kind==='dynamite'){
@@ -10584,7 +10590,7 @@ function guestFrame(dt,t){
         else{p.pos.x+=mdx*k;p.pos.y+=mdy*k;p.pos.z+=mdz*k;}
       }
       p.mesh.position.copy(p.pos);
-      p.mesh.rotation.y=p.yaw;
+      p.mesh.rotation.set(0,p.yaw,0);
       if(p.phase==='eject')p.mesh.rotation.y+=p.age*2.2;
       animateMechaMesh(p.mesh,p.phase,p.walkPhase,p.moving,p.fireT,t);
       return;
